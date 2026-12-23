@@ -53,7 +53,7 @@ type ChartsProps = {
   /** `null`: the ratio does not exist for this deal. */
   grossYield: number | null;
   netYield: number | null;
-  cashOnCash: number;
+  cashOnCash: number | null;
   bankRate: number;
   bankLoanPeriod: number;
   monthlyMortgage: number;

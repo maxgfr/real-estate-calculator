@@ -38,7 +38,7 @@ function propsFor(inputs: DealInputs): ChartsProps {
     loanAmount: inputs.bankLoan,
     grossYield: ratioOrNull(d.grossYield),
     netYield: ratioOrNull(d.netYield),
-    cashOnCash: d.cashOnCash === "N/A" ? 0 : Number(d.cashOnCash),
+    cashOnCash: ratioOrNull(d.cashOnCash),
     bankRate: inputs.bankRate,
     bankLoanPeriod: inputs.bankLoanPeriod,
     monthlyMortgage: d.monthlyMortgageExact,
@@ -163,6 +163,13 @@ describe("Charts", () => {
 
     renderCharts({ ...DEAL_DEFAULTS, rent: 0 });
     expect(screen.getByText("Not available for this deal: GRM")).toBeInTheDocument();
+  });
+
+  it("does not draw the return on cash that nobody put in as 0 %", () => {
+    renderCharts({ ...DEAL_DEFAULTS, bankLoan: 162000 });
+    // In the chart of the yields, then in the deal profile.
+    expect(screen.getByText("Not available for this deal: Cash-on-cash")).toBeInTheDocument();
+    expect(screen.getByText("Not available for this deal: Cash-on-Cash")).toBeInTheDocument();
   });
 
   it("survives an all-cash deal, where DSCR is infinite", () => {

@@ -448,7 +448,7 @@ const Home: NextPage = () => {
         loanAmount: inputs.bankLoan,
         grossYield: ratioOrNull(grossYield),
         netYield: ratioOrNull(netYield),
-        cashOnCash: cashOnCash === "N/A" ? 0 : Number(cashOnCash),
+        cashOnCash: ratioOrNull(cashOnCash),
         bankRate: inputs.bankRate,
         bankLoanPeriod: inputs.bankLoanPeriod,
         monthlyMortgage: monthlyMortgageExact,

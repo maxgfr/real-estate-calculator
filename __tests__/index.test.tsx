@@ -290,6 +290,13 @@ describe("calculator page", () => {
     expect(screen.getByText("✨ Positive")).toBeInTheDocument();
   });
 
+  it("hands the charts no cash-on-cash return when no cash was put in", () => {
+    query = { ...query, bankLoan: "162000" };
+    renderPage();
+    expect(rowValue("Cash-on-cash return")).toBe("N/A");
+    expect(lastChartProps().cashOnCash).toBeNull();
+  });
+
   it("passes Infinity, not zero, to the charts when there is no mortgage", () => {
     query = { ...query, bankLoan: "0", bankRate: "0" };
     renderPage();

@@ -120,6 +120,10 @@ describe('analyzeDeal on an over-financed purchase', () => {
     expect(d.exitScenario?.annualizedRoi).toBe('N/A');
   });
 
+  it('gives that return no score either', () => {
+    expect(d.dealScores.map(s => s.metric)).toEqual(['DSCR', 'Net Yield', 'GRM']);
+  });
+
   it('still reports the operating indicators', () => {
     expect(Number(d.grossYield)).toBeGreaterThan(0);
     expect(Number(d.dscr)).toBeLessThan(1);

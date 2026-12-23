@@ -214,7 +214,7 @@ export function analyzeDeal(inputs: DealInputs): DealAnalysis {
     oer: getOER(String(Math.max(0, income.effectiveRent - income.noi)), String(income.effectiveRent)),
     dealScores: computeDealProfileScores(
       ratioOrNull(dscr),
-      cashOnCash === "N/A" ? 0 : Number(cashOnCash),
+      ratioOrNull(cashOnCash),
       ratioOrNull(netYield),
       ratioOrNull(grm)
     ),
