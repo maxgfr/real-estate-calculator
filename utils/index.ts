@@ -326,7 +326,7 @@ export function computeStressScenarios(
   const scenarios = [
     { label: "Optimistic", vacancy: vacancyRate * 0.5, rentInc: rentIncreaseRate + 1, expInf: expenseInflationRate },
     { label: "Base", vacancy: vacancyRate, rentInc: rentIncreaseRate, expInf: expenseInflationRate },
-    { label: "Pessimistic", vacancy: Math.min(vacancyRate * 2, 100), rentInc: 0, expInf: expenseInflationRate + 1 },
+    { label: "Pessimistic", vacancy: Math.min(vacancyRate * 2, 100), rentInc: Math.min(0, rentIncreaseRate), expInf: expenseInflationRate + 1 },
   ];
 
   return scenarios.map((s) => {
@@ -354,9 +354,10 @@ export function computeStressScenarios(
     const dscrVal = monthlyMortgage === 0 ? '∞' : (noi1 / monthlyMortgage).toFixed(2);
 
     // Total return at loan end
-    const propValue = propertyBaseValue * Math.pow(1 + appreciationRate / 100, loanPeriod);
+    const loanEndYear = Math.ceil(loanPeriod);
+    const propValue = propertyBaseValue * Math.pow(1 + appreciationRate / 100, loanEndYear);
     let cumAtLoanEnd = -downPayment;
-    for (let y = 1; y <= loanPeriod; y++) {
+    for (let y = 1; y <= loanEndYear; y++) {
       cumAtLoanEnd += yearCashflow(base, rates, y, monthlyMortgage, loanPeriod).annualCashflow;
     }
     const totalReturn = Math.round(propValue + cumAtLoanEnd);

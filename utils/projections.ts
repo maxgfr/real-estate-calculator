@@ -80,7 +80,7 @@ export function computeEquityBuildUp(
 
   const schedule = amortizationSchedule(loanAmount, annualRate, years, monthlyPayment);
 
-  for (let y = 0; y <= years; y++) {
+  for (let y = 0; y <= schedule.length; y++) {
     const balance = y === 0 ? loanAmount : schedule[y - 1].closingBalance;
     const propertyValue = propertyBaseValue * Math.pow(1 + appreciationRate / 100, y);
 
@@ -398,7 +398,7 @@ export function computeRateSensitivity(
   const data: { label: string; cashflow: number; dscr: number }[] = [];
   if (loanAmount <= 0 || bankLoanPeriod <= 0) return data;
 
-  const { netIncome } = monthlyIncomeBreakdown({
+  const { netIncome, noi } = monthlyIncomeBreakdown({
     monthlyRent, monthlyCosts, annualPropertyTax, vacancyRate, managementRate, capexRate,
   });
 
@@ -412,7 +412,8 @@ export function computeRateSensitivity(
       // No debt service means no coverage constraint. Reporting 0 here made a
       // cash purchase look catastrophic on this chart while every other
       // indicator showed the same deal as unconstrained.
-      dscr: payment === 0 ? Infinity : Number((netIncome / payment).toFixed(2)),
+      // On NOI, like the headline DSCR: at 0% the two must agree.
+      dscr: payment === 0 ? Infinity : Number((noi / payment).toFixed(2)),
     });
   }
   return data;

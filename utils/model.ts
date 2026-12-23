@@ -26,12 +26,17 @@ export const PROJECTION_EXTRA_YEARS = 10;
 export const MAX_PROJECTION_HORIZON = 40;
 
 export function projectionHorizon(loanPeriod: number): number {
-  return Math.min(loanPeriod + PROJECTION_EXTRA_YEARS, MAX_PROJECTION_HORIZON);
+  return Math.min(Math.ceil(loanPeriod) + PROJECTION_EXTRA_YEARS, MAX_PROJECTION_HORIZON);
 }
 
 /** Value of `base` in year `year` (1-based) after compounding `rate` % a year. */
 export function escalate(base: number, rate: number, year: number): number {
   return base * Math.pow(1 + rate / 100, year - 1);
+}
+
+/** Instalments in a loan. The term may end part-way through a year: 12.5 years is 150 payments. */
+export function termMonths(termYears: number): number {
+  return Math.round(termYears * 12);
 }
 
 // --- Operating income ---
@@ -108,7 +113,7 @@ export function yearIncome(
 export type YearCashflow = {
   year: number;
   income: IncomeBreakdown;
-  /** Debt service for the year — zero once the loan is repaid. */
+  /** Debt service, averaged over the year — zero once the loan is repaid. */
   monthlyMortgage: number;
   annualCashflow: number;
 };
@@ -125,7 +130,8 @@ export function yearCashflow(
   loanPeriod: number
 ): YearCashflow {
   const income = yearIncome(base, rates, year);
-  const mortgage = year <= loanPeriod ? monthlyMortgage : 0;
+  const monthsDue = Math.min(12, Math.max(0, termMonths(loanPeriod) - (year - 1) * 12));
+  const mortgage = monthsDue === 12 ? monthlyMortgage : (monthlyMortgage * monthsDue) / 12;
   return {
     year,
     income,
@@ -165,7 +171,8 @@ export function amortizationSchedule(
 ): AmortizationYear[] {
   const rows: AmortizationYear[] = [];
   const monthlyRate = annualRate / 100 / 12;
-  const lastYear = Math.max(0, Math.floor(horizonYears));
+  const lastYear = Math.max(0, Math.ceil(horizonYears));
+  const lastPayment = termMonths(termYears);
 
   let balance = loanAmount;
 
@@ -177,7 +184,7 @@ export function amortizationSchedule(
     for (let month = 0; month < 12; month++) {
       if (balance <= 0) break;
       const monthInterest = balance * monthlyRate;
-      const isFinalScheduledPayment = year === termYears && month === 11;
+      const isFinalScheduledPayment = (year - 1) * 12 + month + 1 === lastPayment;
       // A payment smaller than the month's interest amortizes nothing. Without
       // the lower clamp the principal goes negative and the balance *grows*,
       // which no guard downstream catches.
@@ -207,7 +214,7 @@ export function remainingBalanceAfter(
     annualRate,
     termYears,
     monthlyPayment,
-    Math.min(years, termYears)
+    Math.min(Math.floor(years), Math.ceil(termYears))
   );
   return schedule.length === 0 ? loanAmount : schedule[schedule.length - 1].closingBalance;
 }

@@ -231,7 +231,9 @@ function computeProjections(
   monthlyMortgage: number,
   downPayment: number
 ): DealProjections {
-  const { bankLoanPeriod: period, appreciationRate, rentIncreaseRate, expenseInflationRate } = inputs;
+  const { appreciationRate, rentIncreaseRate, expenseInflationRate } = inputs;
+  // A term that ends part-way through a year is reported at the end of that year.
+  const period = Math.ceil(inputs.bankLoanPeriod);
   const base = inputs.housingPrice + inputs.houseWorks;
   if (period <= 0 || isNaN(base)) return null;
 
@@ -253,12 +255,12 @@ function computeProjections(
   // Extend past the loan to reveal the recovery year.
   const cumulative = [-downPayment];
   for (let y = 1; y <= projectionHorizon(period); y++) {
-    cumulative.push(cumulative[y - 1] + yearCashflow(operating, escalation, y, monthlyMortgage, period).annualCashflow);
+    cumulative.push(cumulative[y - 1] + yearCashflow(operating, escalation, y, monthlyMortgage, inputs.bankLoanPeriod).annualCashflow);
   }
 
   let cumulativeCFAtLoanEnd = -downPayment;
   for (let y = 1; y <= period; y++) {
-    cumulativeCFAtLoanEnd += yearCashflow(operating, escalation, y, monthlyMortgage, period).annualCashflow;
+    cumulativeCFAtLoanEnd += yearCashflow(operating, escalation, y, monthlyMortgage, inputs.bankLoanPeriod).annualCashflow;
   }
 
   return {
