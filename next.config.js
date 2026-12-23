@@ -1,8 +1,6 @@
 /** @type {import('next').NextConfig} */
-const isProd = process.env.NODE_ENV === 'production';
-const basePath = process.env.BASE_PATH !== undefined
-  ? process.env.BASE_PATH
-  : (isProd ? '/real-estate-calculator' : '');
+// The site is served from the root of its own domain. BASE_PATH is for a host that keeps it in a folder.
+const basePath = process.env.BASE_PATH ?? '';
 
 const nextConfig = {
   reactStrictMode: true,

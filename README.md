@@ -177,7 +177,7 @@ clone, install the repo's skills for your agent with `npx skills add .` (`-a <ag
 Every field is stored in the URL. Share or bookmark any scenario:
 
 ```
-https://maxgfr.github.io/real-estate-calculator/?housingPrice=150000&notaryFees=12000&houseWorks=0&appreciationRate=1.5&exitYear=25&bankLoan=120000&bankRate=3.5&bankLoanPeriod=25&rent=900&propertyTax=1000&monthlyCosts=120&managementRate=0&capexRate=3&vacancyRate=5&rentIncreaseRate=1.5&expenseInflationRate=2&currency=EUR&managementRateUnit=percent
+https://real-estate-calculator.maxgfr.fr/?housingPrice=150000&notaryFees=12000&houseWorks=0&appreciationRate=1.5&exitYear=25&bankLoan=120000&bankRate=3.5&bankLoanPeriod=25&rent=900&propertyTax=1000&monthlyCosts=120&managementRate=0&capexRate=3&vacancyRate=5&rentIncreaseRate=1.5&expenseInflationRate=2&currency=EUR&managementRateUnit=percent
 ```
 
 That is the full set: the 16 inputs plus `currency` and `managementRateUnit`. Any parameter you

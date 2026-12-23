@@ -534,7 +534,7 @@ const Home: NextPage = () => {
           content="Calculate rental property ROI, cashflow, and yield. Free Excel export. Make smarter real estate investment decisions."
         />
         <meta name="keywords" content="Real Estate ROI Calculator, rental yield, cashflow calculator, mortgage calculator, investment property ROI, landlord tools" />
-        <link rel="canonical" href="https://maxgfr.github.io/real-estate-calculator/" />
+        <link rel="canonical" href="https://real-estate-calculator.maxgfr.fr/" />
 
         {/* Favicon and Icons */}
         <link rel="icon" type="image/svg+xml" href={`${basePath}/favicon.svg`} />
@@ -545,7 +545,7 @@ const Home: NextPage = () => {
         <meta property="og:type" content="website" />
         <meta property="og:title" content="Real Estate ROI Calculator" />
         <meta property="og:description" content="Calculate rental property ROI, cashflow, and yield. Free Excel export. Make smarter real estate investment decisions." />
-        <meta property="og:url" content="https://maxgfr.github.io/real-estate-calculator/" />
+        <meta property="og:url" content="https://real-estate-calculator.maxgfr.fr/" />
         <meta property="og:locale" content="en_US" />
 
         {/* Twitter Card */}
@@ -562,7 +562,7 @@ const Home: NextPage = () => {
               "@type": "WebApplication",
               "name": "Real Estate ROI Calculator",
               "description": "Calculate rental property ROI, cashflow, and yield. Free Excel export for real estate investors.",
-              "url": "https://maxgfr.github.io/real-estate-calculator/",
+              "url": "https://real-estate-calculator.maxgfr.fr/",
               "applicationCategory": "FinanceApplication",
               "operatingSystem": "Web",
               "offers": {

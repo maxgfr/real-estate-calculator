@@ -1,14 +1,14 @@
 /**
  * Where the light/dark choice is remembered.
  *
- * The site is served from maxgfr.github.io, an origin shared by every Pages
- * project of the account, and localStorage belongs to the origin. Chakra's
- * default key, `chakra-ui-color-mode`, is the same in every Chakra app, so
- * picking a theme here changed it on the other sites and the other way round.
- * The choice is kept under a key of our own instead.
+ * Before it had its own domain, the site was served from maxgfr.github.io, an
+ * origin shared by every Pages project of the account, and localStorage belongs
+ * to the origin. Chakra's default key, `chakra-ui-color-mode`, is the same in
+ * every Chakra app, so picking a theme here changed it on the other sites and
+ * the other way round. The choice is kept under a key of our own instead.
  *
  * The old generic key is read once, as a starting value, and never deleted:
- * another site may own it. Every access is guarded: a full or blocked storage
+ * another app of the same origin may own it. Every access is guarded: a full or blocked storage
  * only means the choice is not remembered.
  */
 export const COLOR_MODE_KEY = "real-estate-calculator:color-mode";

@@ -30,7 +30,7 @@ import {
 } from "../utils/projections.ts";
 import { serializeStateToQuery } from "../utils/state.ts";
 
-const APP_URL = "https://maxgfr.github.io/real-estate-calculator/";
+const APP_URL = "https://real-estate-calculator.maxgfr.fr/";
 
 // Bounds mirror the input constraints in pages/index.tsx.
 const dealShape = {

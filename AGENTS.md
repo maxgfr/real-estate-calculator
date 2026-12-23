@@ -71,7 +71,7 @@ export and the MCP server read the same numbers by construction:
 - **Sentinels, not zeros**: `'N/A'` means undefined (no equity at risk, no rent for a GRM), `'∞'` means no
   mortgage, `null` in a series means no value exists. Never coerce these to 0 — doing so
   previously plotted a total loss on the break-even line.
-- **Static export**: `output: 'export'` in next.config.js, `basePath: '/real-estate-calculator'` in production. Deployed via GitHub Pages + Docker/Nginx.
+- **Static export**: `output: 'export'` in next.config.js, served from the root of its own domain (`BASE_PATH` puts it in a folder). Deployed via GitHub Pages (https://real-estate-calculator.maxgfr.fr/) + Docker/Nginx.
 
 ## Tech Stack
 
