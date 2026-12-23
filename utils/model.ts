@@ -39,6 +39,11 @@ export function termMonths(termYears: number): number {
   return Math.round(termYears * 12);
 }
 
+/** The term used for the years entered: a whole number of payments, at least one. */
+export function wholePaymentsTerm(termYears: number): number {
+  return Math.max(1, termMonths(termYears)) / 12;
+}
+
 // --- Operating income ---
 
 export type OperatingInputs = {

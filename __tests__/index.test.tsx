@@ -304,5 +304,7 @@ describe("calculator page", () => {
 
     const dialog = await screen.findByRole("dialog");
     expect(within(dialog).getByText("Formulas")).toBeInTheDocument();
+    // A loan may end part-way through a year: its last payments count.
+    expect(dialog).toHaveTextContent("Mortgage = Monthly payment x Payments due in yr Y / 12");
   });
 });

@@ -63,6 +63,7 @@ import {
   type RatedMetric,
 } from "../utils/benchmarks";
 import { analyzeDeal, MODEL_CAVEATS } from "../utils/deal";
+import { wholePaymentsTerm } from "../utils/model";
 
 type Key =
   | "housingPrice"
@@ -143,7 +144,7 @@ const maxOf = (key: Key, unit: ManagementRateUnit): number =>
 const amountOf = (key: Key, raw: string | number, unit: ManagementRateUnit): number => {
   const value = boundedAmount(raw, FIELDS[key].min ?? 0, maxOf(key, unit));
   if (key === "exitYear") return Math.round(value);
-  if (key === "bankLoanPeriod") return Math.max(1, Math.round(value * 12)) / 12;
+  if (key === "bankLoanPeriod") return wholePaymentsTerm(value);
   return value;
 };
 
@@ -1221,8 +1222,8 @@ const formulas = [
   },
   {
     title: "Annual Cashflow",
-    formula: "Annual cashflow (yr Y) = (Net income at yr Y - Mortgage) x 12\nNet income = Effective rent - Management fees - CapEx - Inflated costs - Inflated tax / 12\nMortgage = Monthly payment if Y <= Loan term, else 0",
-    note: "Same logic as cumulative cashflow, but shows each year individually. Expenses grow with inflation rate. Management fees and CapEx scale with rent. Green = profit, red = loss.",
+    formula: "Annual cashflow (yr Y) = (Net income at yr Y - Mortgage) x 12\nNet income = Effective rent - Management fees - CapEx - Inflated costs - Inflated tax / 12\nMortgage = Monthly payment x Payments due in yr Y / 12",
+    note: "Same logic as cumulative cashflow, but shows each year individually. 12 payments are due each year until the loan ends, then none: a loan of 12.5 years has 6 left in year 13. Expenses grow with inflation rate. Management fees and CapEx scale with rent. Green = profit, red = loss.",
   },
   {
     title: "Income vs Expenses",

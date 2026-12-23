@@ -20,6 +20,20 @@ const call = (name: string, args: Record<string, unknown>) => {
 };
 const answerOf = (name: string, args: Record<string, unknown>) => JSON.parse(call(name, args).content[0].text);
 
+it("accepts a loan that ends part-way through a year, and counts its last payments", () => {
+  // 150 payments of 848.25 on 100,000 at 4%, against a rent of 1,000 without any cost.
+  const deal = {
+    housingPrice: 100000, notaryFees: 0, bankLoan: 100000, bankRate: 4, bankLoanPeriod: 12.5, rent: 1000, propertyTax: 0,
+    monthlyCosts: 0, vacancyRate: 0, capexRate: 0, rentIncreaseRate: 0, expenseInflationRate: 0,
+  };
+  const { annualCashflow } = answerOf("compute_projections", deal);
+  expect(annualCashflow.slice(11, 14)).toEqual([
+    { year: 12, cashflow: 1821 },
+    { year: 13, cashflow: 6910 },
+    { year: 14, cashflow: 12000 },
+  ]);
+});
+
 it("says that a ratio does not exist, and does not rate it", () => {
   const { indicators } = answerOf("compute_metrics", { rent: 0 });
   expect(indicators.grm).toEqual({ value: "N/A", rating: null });

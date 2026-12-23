@@ -15,6 +15,7 @@ import { z } from "zod";
 
 import { rateIndicator } from "../utils/benchmarks.ts";
 import { analyzeDeal, DEAL_DEFAULTS, MODEL_CAVEATS, type DealInputs } from "../utils/deal.ts";
+import { wholePaymentsTerm } from "../utils/model.ts";
 import {
   computeAmortization,
   computeAnnualCashflow,
@@ -47,8 +48,8 @@ const dealShape = {
     .describe("Amount borrowed. The down payment is the total cost minus this"),
   bankRate: z.number().min(0).max(20).default(DEAL_DEFAULTS.bankRate)
     .describe("Annual mortgage interest rate, %. Excludes mortgage insurance"),
-  bankLoanPeriod: z.number().int().min(1).max(50).default(DEAL_DEFAULTS.bankLoanPeriod)
-    .describe("Loan term, years"),
+  bankLoanPeriod: z.number().min(1).max(50).default(DEAL_DEFAULTS.bankLoanPeriod)
+    .describe("Loan term, years. May end part-way through one: 12.5 is 150 payments"),
   rent: z.number().min(0).default(DEAL_DEFAULTS.rent)
     .describe("Gross monthly rent, before vacancy and expenses"),
   propertyTax: z.number().min(0).default(DEAL_DEFAULTS.propertyTax)
@@ -66,6 +67,11 @@ const dealShape = {
   expenseInflationRate: z.number().min(-5).max(20).default(DEAL_DEFAULTS.expenseInflationRate)
     .describe("Annual inflation applied to fixed costs and property tax, %"),
 };
+
+/** The term in whole payments, like the page. */
+const dealOf = (inputs: DealInputs): DealInputs => ({
+  ...inputs, bankLoanPeriod: wholePaymentsTerm(inputs.bankLoanPeriod),
+});
 
 /** A ratio that does not exist stays "N/A": `Number` would make it NaN, which JSON writes as null. */
 const ratio = (raw: string): number | "N/A" => (raw === "N/A" ? "N/A" : Number(raw));
@@ -132,7 +138,7 @@ server.registerTool(
       "rated against the app's benchmarks. A ratio that does not exist is \"N/A\", with no rating. Pre-tax model — see `caveats` in the response.",
     inputSchema: dealShape,
   },
-  async (inputs) => json(summarize(inputs as DealInputs))
+  async (inputs) => json(summarize(dealOf(inputs as DealInputs)))
 );
 
 server.registerTool(
@@ -145,7 +151,7 @@ server.registerTool(
     inputSchema: dealShape,
   },
   async (inputs) => {
-    const p = inputs as DealInputs;
+    const p = dealOf(inputs as DealInputs);
     const d = analyzeDeal(p);
     const dp = d.downPaymentExact;
     const base = p.housingPrice + p.houseWorks;
@@ -188,7 +194,7 @@ server.registerTool(
     inputSchema: dealShape,
   },
   async (inputs) => {
-    const p = inputs as DealInputs;
+    const p = dealOf(inputs as DealInputs);
     const d = analyzeDeal(p);
     return json({
       exitYear: p.exitYear,
@@ -215,7 +221,7 @@ server.registerTool(
     inputSchema: dealShape,
   },
   async (inputs) => {
-    const p = inputs as DealInputs;
+    const p = dealOf(inputs as DealInputs);
     const d = analyzeDeal(p);
     return json({
       scenarios: d.stressScenarios.map(({ annualData, ...rest }) => ({
@@ -255,7 +261,7 @@ server.registerTool(
   },
   async ({ deals }) => {
     const rows = (deals as (DealInputs & { label: string })[]).map(({ label, ...inputs }) => {
-      const d = analyzeDeal(inputs);
+      const d = analyzeDeal(dealOf(inputs));
       return {
         label,
         totalInvestment: d.totalPriceExact,
