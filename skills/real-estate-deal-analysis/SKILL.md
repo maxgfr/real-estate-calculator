@@ -30,7 +30,7 @@ the stress test whenever the deal looks tight (DSCR under 1.25, or cashflow near
 
 ## Filling the gaps
 
-The tools take 16 inputs and all have defaults, so a partial description still works. Users
+The tools take 17 inputs and all have defaults, so a partial description still works. Users
 rarely give more than price, rent and loan terms. Fill the rest with these, and **say which
 assumptions you made** — one short line, not a table:
 
@@ -44,6 +44,7 @@ assumptions you made** — one short line, not a table:
 | `rentIncreaseRate` | 1.5% (long-run IRR/IRL) |
 | `expenseInflationRate` | 2% |
 | `appreciationRate` | 1–2%, or 0 to judge the deal on rent alone |
+| `sellingCostRate` | 0, or 4–6% when the user would sell through an agency and pays it |
 | `bankLoan` | Price + fees minus the stated down payment; ask if neither is given |
 
 If the user gives a down payment rather than a loan amount, compute the loan as total cost
@@ -90,10 +91,11 @@ Every tool response carries a `caveats` array. **Always surface the ones that ma
 question asked** — a "this deal returns 7.5%/yr" that silently ignores capital gains tax is
 misleading, not concise.
 
-The model is **pre-tax and pre-selling-costs**. It has no rental income tax and no regime
+The model is **pre-tax**. It has no rental income tax and no regime
 modelling (micro-foncier, réel, LMNP), no capital gains tax or holding-period allowances, no
-mortgage insurance (typically 0.10–0.40%/yr, which moves DSCR), no agency commission on the
-sale, and no discounting. If the user asks about a tax regime, say the calculator does not
+mortgage insurance (typically 0.10–0.40%/yr, which moves DSCR), and
+no discounting. Selling costs count only when `sellingCostRate` is given, and only in the exit
+scenario. If the user asks about a tax regime, say the calculator does not
 model it rather than improvising a number.
 
 ## Answering

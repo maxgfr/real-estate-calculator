@@ -68,6 +68,7 @@ type ChartsProps = {
   managementRate: number;
   capexRate: number;
   exitYear: number;
+  sellingCostRate: number;
   dscr: number | null;
   grm: number | null;
   totalPrice: number;
@@ -189,6 +190,7 @@ function Charts(props: ChartsProps) {
     managementRate,
     capexRate,
     exitYear,
+    sellingCostRate,
     dscr,
     grm,
     totalPrice,
@@ -395,8 +397,8 @@ function Charts(props: ChartsProps) {
 
   // Exit scenario
   const exitScenarioData = useMemo(
-    () => computeExitScenario(exitYear, housingPrice, houseWorks, appreciationRate, loanAmount, bankRate, bankLoanPeriod, monthlyMortgage, downPayment, monthlyRent, monthlyCosts, annualPropertyTax, vacancyRate, managementRate, rentIncreaseRate, expenseInflationRate, capexRate),
-    [exitYear, housingPrice, houseWorks, appreciationRate, loanAmount, bankRate, bankLoanPeriod, monthlyMortgage, downPayment, monthlyRent, monthlyCosts, annualPropertyTax, vacancyRate, managementRate, rentIncreaseRate, expenseInflationRate, capexRate]
+    () => computeExitScenario(exitYear, housingPrice, houseWorks, appreciationRate, loanAmount, bankRate, bankLoanPeriod, monthlyMortgage, downPayment, monthlyRent, monthlyCosts, annualPropertyTax, vacancyRate, managementRate, rentIncreaseRate, expenseInflationRate, capexRate, sellingCostRate),
+    [exitYear, housingPrice, houseWorks, appreciationRate, loanAmount, bankRate, bankLoanPeriod, monthlyMortgage, downPayment, monthlyRent, monthlyCosts, annualPropertyTax, vacancyRate, managementRate, rentIncreaseRate, expenseInflationRate, capexRate, sellingCostRate]
   );
 
   const profitCompositionData = useMemo(
@@ -406,8 +408,8 @@ function Charts(props: ChartsProps) {
 
   // ROI by exit year
   const roiByExitYearData = useMemo(
-    () => computeROIByExitYear(housingPrice, houseWorks, appreciationRate, loanAmount, bankRate, bankLoanPeriod, monthlyMortgage, downPayment, monthlyRent, monthlyCosts, annualPropertyTax, vacancyRate, managementRate, rentIncreaseRate, expenseInflationRate, capexRate),
-    [housingPrice, houseWorks, appreciationRate, loanAmount, bankRate, bankLoanPeriod, monthlyMortgage, downPayment, monthlyRent, monthlyCosts, annualPropertyTax, vacancyRate, managementRate, rentIncreaseRate, expenseInflationRate, capexRate]
+    () => computeROIByExitYear(housingPrice, houseWorks, appreciationRate, loanAmount, bankRate, bankLoanPeriod, monthlyMortgage, downPayment, monthlyRent, monthlyCosts, annualPropertyTax, vacancyRate, managementRate, rentIncreaseRate, expenseInflationRate, capexRate, sellingCostRate),
+    [housingPrice, houseWorks, appreciationRate, loanAmount, bankRate, bankLoanPeriod, monthlyMortgage, downPayment, monthlyRent, monthlyCosts, annualPropertyTax, vacancyRate, managementRate, rentIncreaseRate, expenseInflationRate, capexRate, sellingCostRate]
   );
 
   // Stress test scenarios
@@ -815,7 +817,7 @@ function Charts(props: ChartsProps) {
             {/* Profit Composition */}
             {profitCompositionData.length > 0 && (
               <GridItem>
-                <ChartCard title="Profit Composition at Exit" info={`Breakdown of total profit if you sell at year ${exitYear}: rental cashflow since the purchase, capital gain from appreciation and loan repaid, less the closing costs. Green adds to the profit, red takes away from it, and the parts add up to the total in blue.`} {...cardProps}>
+                <ChartCard title="Profit Composition at Exit" info={`Breakdown of total profit if you sell at year ${exitYear}: rental cashflow since the purchase, capital gain from appreciation and loan repaid, less the closing costs and the selling costs. Green adds to the profit, red takes away from it, and the parts add up to the total in blue.`} {...cardProps}>
                   <ResponsiveContainer width="100%" height={230}>
                     <BarChart data={profitCompositionData} margin={{ left: 5, right: 10 }}>
                       <CartesianGrid strokeDasharray="3 3" stroke={gridStroke} />
@@ -837,7 +839,7 @@ function Charts(props: ChartsProps) {
             {/* ROI by Exit Year */}
             {roiByExitYearData.length > 0 && (
               <GridItem>
-                <ChartCard title="Annualized ROI by Exit Year" info="Annualized return on investment (%) if you sell at each year. Equivalent to the annual compound growth rate of your down payment — not an IRR, so it ignores when the cash arrives. A gap in the line means the loss would exceed the whole down payment, leaving no annualized rate to plot. Before tax and selling costs." {...cardProps}>
+                <ChartCard title="Annualized ROI by Exit Year" info="Annualized return on investment (%) if you sell at each year. Equivalent to the annual compound growth rate of your down payment — not an IRR, so it ignores when the cash arrives. A gap in the line means the loss would exceed the whole down payment, leaving no annualized rate to plot. Before tax, and after the selling costs you entered." {...cardProps}>
                   <ResponsiveContainer width="100%" height={230}>
                     <LineChart data={roiByExitYearData} margin={{ left: 5, right: 10 }}>
                       <CartesianGrid strokeDasharray="3 3" stroke={gridStroke} />

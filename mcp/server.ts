@@ -44,6 +44,8 @@ const dealShape = {
     .describe("Annual property appreciation, %"),
   exitYear: z.number().int().min(1).max(50).default(DEAL_DEFAULTS.exitYear)
     .describe("Year of the planned sale"),
+  sellingCostRate: z.number().min(0).max(30).default(DEAL_DEFAULTS.sellingCostRate)
+    .describe("Costs of the sale as a % of the sale price: agency commission, diagnostics, early repayment penalty. Exit scenario only"),
   bankLoan: z.number().min(0).default(DEAL_DEFAULTS.bankLoan)
     .describe("Amount borrowed. The down payment is the total cost minus this"),
   bankRate: z.number().min(0).max(20).default(DEAL_DEFAULTS.bankRate)
@@ -187,10 +189,10 @@ server.registerTool(
   {
     title: "Value the exit",
     description:
-      "Sale price, remaining loan balance, cumulative cashflow, total profit, ROI and annualized ROI " +
+      "Sale price, selling costs, remaining loan balance, cumulative cashflow, total profit, ROI and annualized ROI " +
       "for the planned exit year, plus the annualized ROI for every other exit year so the best holding " +
       "period is visible. Annualized ROI is a CAGR on the down payment, not an IRR; a null entry means " +
-      "the loss would exceed the whole down payment. Ignores capital gains tax and selling costs.",
+      "the loss would exceed the whole down payment. Ignores capital gains tax. Selling costs count when `sellingCostRate` is given.",
     inputSchema: dealShape,
   },
   async (inputs) => {
@@ -202,7 +204,8 @@ server.registerTool(
       annualizedRoiByExitYear: computeROIByExitYear(
         p.housingPrice, p.houseWorks, p.appreciationRate, p.bankLoan, p.bankRate, p.bankLoanPeriod,
         d.monthlyMortgageExact, d.downPaymentExact, p.rent, p.monthlyCosts, p.propertyTax,
-        p.vacancyRate, p.managementRate, p.rentIncreaseRate, p.expenseInflationRate, p.capexRate
+        p.vacancyRate, p.managementRate, p.rentIncreaseRate, p.expenseInflationRate, p.capexRate,
+        p.sellingCostRate
       ),
       caveats: MODEL_CAVEATS,
     });

@@ -375,6 +375,24 @@ describe('computeExitScenario', () => {
   });
 });
 
+describe('selling costs', () => {
+  const exitOf = (inputs: Partial<DealInputs>) => analyzeDeal({ ...DEAL_DEFAULTS, ...inputs }).exitScenario!;
+
+  it('takes them from the profit, not from the price or the capital gain', () => {
+    const before = exitOf({});
+    const after = exitOf({ sellingCostRate: 5 });
+    expect(after.salePrice).toBe(before.salePrice);
+    expect(after.capitalGain).toBe(before.capitalGain);
+    expect(after.sellingCosts).toBe(Math.round(before.salePrice * 0.05));
+    expect(after.totalProfit).toBe(before.totalProfit - after.sellingCosts);
+    expect(Number(after.annualizedRoi)).toBeLessThan(Number(before.annualizedRoi));
+  });
+
+  it('changes nothing until they are entered', () => {
+    expect(exitOf({}).sellingCosts).toBe(0);
+  });
+});
+
 describe('computeProfitComposition', () => {
   const compositionOf = (inputs: DealInputs) => {
     const { exitScenario, downPaymentExact } = analyzeDeal(inputs);
@@ -398,6 +416,7 @@ describe('computeProfitComposition', () => {
     ['a renovation and cents', { houseWorks: 20000.25, housingPrice: 150000.5 }],
     ['a loan above the total cost', { bankLoan: 180000, exitYear: 4 }],
     ['a cash purchase', { bankLoan: 0 }],
+    ['selling costs', { sellingCostRate: 5 }],
   ])('adds up to the total profit: %s', (_name, inputs) => {
     const parts = compositionOf({ ...DEAL_DEFAULTS, ...inputs });
     const total = parts.find((p) => p.isTotal)!.value;

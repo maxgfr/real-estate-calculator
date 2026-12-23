@@ -27,7 +27,7 @@ else (`utils/`, `components/`).
 
 ## Architecture
 
-**Data flow**: Input fields (16 params) → `useState` + URL sync → `analyzeDeal()` → results display + charts
+**Data flow**: Input fields (17 params) → `useState` + URL sync → `analyzeDeal()` → results display + charts
 
 All calculation lives in `utils/` and nothing there imports React, so the browser, the Excel
 export and the MCP server read the same numbers by construction:
@@ -39,7 +39,7 @@ export and the MCP server read the same numbers by construction:
   `computeExitScenario`, `computeStressScenarios`, `computeDealProfileScores`. All accept
   `string | number` and return formatted strings with sentinels (`'N/A'`, `'∞'`).
 - **`utils/projections.ts`** — the year-by-year series behind the 18 charts.
-- **`utils/deal.ts`** — `analyzeDeal()`: 16 inputs in, every indicator out. Used by the page
+- **`utils/deal.ts`** — `analyzeDeal()`: 17 inputs in, every indicator out. Used by the page
   and by the MCP server. `MODEL_CAVEATS` lists what the model omits.
 - **`utils/benchmarks.ts`** — the excellent/good/weak thresholds. `rateIndicator()` reads the
   formatted strings `analyzeDeal` returns, sentinels included. The page and the MCP server
@@ -65,8 +65,8 @@ export and the MCP server read the same numbers by construction:
   rent. CapEx is a capital reserve, so it is excluded from NOI — and therefore from cap rate,
   DSCR and OER — but deducted from cashflow. Fixed costs and property tax inflate by
   `expenseInflationRate`, rent grows by `rentIncreaseRate`; year 1 uses the values as entered.
-- **Pre-tax model**: no income tax, no capital gains tax, no mortgage insurance, no selling
-  costs, no discounting. `MODEL_CAVEATS` in `utils/deal.ts` is the canonical list — keep it in
+- **Pre-tax model**: no income tax, no capital gains tax, no mortgage insurance, no
+  discounting; selling costs only through `sellingCostRate`, in the exit scenario. `MODEL_CAVEATS` in `utils/deal.ts` is the canonical list — keep it in
   sync with the README note if the model gains a feature.
 - **Sentinels, not zeros**: `'N/A'` means undefined (no equity at risk, no rent for a GRM), `'∞'` means no
   mortgage, `null` in a series means no value exists. Never coerce these to 0 — doing so

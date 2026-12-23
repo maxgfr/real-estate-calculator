@@ -53,6 +53,7 @@ function propsFor(inputs: DealInputs): ChartsProps {
     managementRate: inputs.managementRate,
     capexRate: inputs.capexRate,
     exitYear: inputs.exitYear,
+    sellingCostRate: inputs.sellingCostRate,
     dscr: ratioOrNull(d.dscr),
     grm: ratioOrNull(d.grm),
     totalPrice: Number(d.totalPrice),

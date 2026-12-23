@@ -12,7 +12,7 @@
 - **18 interactive charts** — ROI, amortization, equity build-up, rent/rate sensitivity, cashflow waterfall, deal profile radar, stress test scenarios, exit ROI, expense decomposition, and more
 - **Mortgage simulator** — accurate monthly payments with full interest breakdown
 - **Detailed cost model** — vacancy, management fees (% of effective rent, or months of rent per year — switch the unit and the figure converts so the economics stay identical), CapEx reserve (% of gross rent), fixed costs, property tax, expense inflation — all factored in with realistic yearly projections
-- **Exit scenario** — simulate selling at any year with sale price, capital gain, total profit, ROI, and annualized ROI
+- **Exit scenario** — simulate selling at any year with sale price, selling costs, capital gain, total profit, ROI, and annualized ROI
 - **Stress test** — automatic optimistic/base/pessimistic scenarios with comparison table and 3-curve chart
 - **Deal scoring** — radar chart profiling deal quality across 4 axes (DSCR, CoC, Net Yield, GRM)
 - **Shareable URLs** — every input is reflected in the URL, bookmark or share any scenario, or press **Copy link**
@@ -27,7 +27,8 @@
 
 > **The model is pre-tax.** It does not account for rental income tax or any regime
 > (micro-foncier, réel, LMNP), capital gains tax on the sale, mortgage insurance,
-> arrangement or guarantee fees, or selling costs such as agency commission. Cumulative
+> arrangement or guarantee fees. Selling costs such as agency commission count in the exit
+> scenario only, and only if you enter them. Cumulative
 > figures sum nominal amounts without discounting, so the annualized exit ROI is a compound
 > growth rate on the down payment, not an IRR — it is insensitive to when the cash arrives.
 
@@ -59,6 +60,7 @@ The calculator opens with pre-filled example values — just adjust the numbers 
 | Property | Renovation budget | 0 |
 | Property | Annual property appreciation (%) | 1.5% |
 | Property | Exit year (sale) | 25 |
+| Property | Selling costs (% of sale price) | 0% |
 | Mortgage | Loan amount | 120,000 |
 | Mortgage | Interest rate (%) | 3.5% |
 | Mortgage | Loan term (years) | 25 |
@@ -98,7 +100,7 @@ The calculator opens with pre-filled example values — just adjust the numbers 
 | Projections | Cumulative cashflow | Total over loan period with all yearly adjustments |
 | Projections | Total return | Equity + cumulative cashflow |
 | Projections | Breakeven year | Year cumulative cashflow turns positive |
-| Exit scenario | Sale price, Capital gain, ROI | Sell at chosen year with full profit breakdown |
+| Exit scenario | Sale price, Selling costs, Capital gain, ROI | Sell at chosen year with full profit breakdown |
 | Stress test | 3-scenario comparison | Optimistic / Base / Pessimistic cashflow and metrics |
 
 A ratio that does not exist, such as a GRM without rent, reads `N/A` and has no rating: on the
@@ -125,7 +127,7 @@ Organized in five sections: **Overview**, **Mortgage**, **Investment**, **Exit &
 | Investment | Equity Build-Up | Stacked area | Equity from payments + appreciation over time |
 | Investment | Cumulative Cashflow | Line | With breakeven marker, break-even and loan-end lines |
 | Investment | Total Return on Investment | Line | Equity + cumulative cashflow = total return |
-| Exit | Profit Composition | Bar | Rental cashflow, capital gain, loan repaid and closing costs, adding up to the total profit |
+| Exit | Profit Composition | Bar | Rental cashflow, capital gain, loan repaid, closing and selling costs, adding up to the total profit |
 | Exit | ROI by Exit Year | Line | Total ROI% if selling at each year (1 to horizon) |
 | Stress Test | 3-Scenario Cashflow | Composed | Optimistic/base/pessimistic curves + uncertainty area |
 
@@ -179,10 +181,10 @@ clone, install the repo's skills for your agent with `npx skills add .` (`-a <ag
 Every field is stored in the URL. Share or bookmark any scenario:
 
 ```
-https://real-estate-calculator.maxgfr.fr/?housingPrice=150000&notaryFees=12000&houseWorks=0&appreciationRate=1.5&exitYear=25&bankLoan=120000&bankRate=3.5&bankLoanPeriod=25&rent=900&propertyTax=1000&monthlyCosts=120&managementRate=0&capexRate=3&vacancyRate=5&rentIncreaseRate=1.5&expenseInflationRate=2&currency=EUR&managementRateUnit=percent
+https://real-estate-calculator.maxgfr.fr/?housingPrice=150000&notaryFees=12000&houseWorks=0&appreciationRate=1.5&exitYear=25&sellingCostRate=0&bankLoan=120000&bankRate=3.5&bankLoanPeriod=25&rent=900&propertyTax=1000&monthlyCosts=120&managementRate=0&capexRate=3&vacancyRate=5&rentIncreaseRate=1.5&expenseInflationRate=2&currency=EUR&managementRateUnit=percent
 ```
 
-That is the full set: the 16 inputs plus `currency` and `managementRateUnit`. Any parameter you
+That is the full set: the 17 inputs plus `currency` and `managementRateUnit`. Any parameter you
 leave out falls back to its default, and unknown ones are ignored, so shorter links work too.
 
 ## Project Structure
@@ -205,7 +207,7 @@ real-estate-calculator/
 │   ├── model.ts           # Shared kernel: income breakdown, amortization, horizons
 │   ├── index.ts           # Indicator functions + exit scenario + stress test
 │   ├── projections.ts     # Year-by-year series behind the charts
-│   ├── deal.ts            # analyzeDeal(): 16 inputs -> every indicator
+│   ├── deal.ts            # analyzeDeal(): 17 inputs -> every indicator
 │   ├── benchmarks.ts      # The rating thresholds, shared by the app and the MCP server
 │   ├── export.ts          # Excel sheet builder
 │   ├── state.ts           # URL <-> state round-trip

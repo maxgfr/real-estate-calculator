@@ -228,6 +228,8 @@ export const getOER = (
 
 export type ExitScenarioResult = {
   salePrice: number;
+  /** Agency commission, diagnostics, early repayment penalty: taken from the sale price. */
+  sellingCosts: number;
   remainingBalance: number;
   capitalGain: number;
   cumulativeCashflow: number;
@@ -254,13 +256,15 @@ export function computeExitScenario(
   managementRate: number,
   rentIncreaseRate: number,
   expenseInflationRate: number,
-  capexRate: number = 0
+  capexRate: number = 0,
+  sellingCostRate: number = 0
 ): ExitScenarioResult | null {
   if (exitYear <= 0 || loanAmount < 0) return null;
 
   const baseValue = housingPrice + houseWorks;
   const salePrice = Math.round(baseValue * Math.pow(1 + appreciationRate / 100, exitYear));
   const capitalGain = salePrice - baseValue;
+  const sellingCosts = Math.round(salePrice * (sellingCostRate / 100));
 
   const remainingBalance = Math.round(
     remainingBalanceAfter(loanAmount, bankRate, bankLoanPeriod, monthlyMortgage, exitYear)
@@ -278,8 +282,8 @@ export function computeExitScenario(
   }
   const cumulativeCashflow = Math.round(cumulativeCF);
 
-  // Total profit = cashflow + sale price - remaining debt
-  const totalProfit = cumulativeCashflow + salePrice - remainingBalance;
+  // Total profit = cashflow + sale price - selling costs - remaining debt
+  const totalProfit = cumulativeCashflow + salePrice - sellingCosts - remainingBalance;
 
   // Returns are expressed against the equity actually put in. With a
   // non-positive down payment (loan >= total cost) there is none, and dividing
@@ -294,6 +298,7 @@ export function computeExitScenario(
 
   return {
     salePrice,
+    sellingCosts,
     remainingBalance,
     capitalGain,
     cumulativeCashflow,
@@ -321,6 +326,7 @@ export function computeProfitComposition(
     { name: "Capital gain", value: exit.capitalGain },
     { name: "Loan repaid", value: exit.equityPaid },
     { name: "Closing costs", value: -closingCosts },
+    ...(exit.sellingCosts ? [{ name: "Selling costs", value: -exit.sellingCosts }] : []),
     { name: "Total profit", value: exit.totalProfit, isTotal: true },
   ];
 }

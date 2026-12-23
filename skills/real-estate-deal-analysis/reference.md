@@ -74,7 +74,8 @@ is why.
 
 ```
 sale price       = (price + renovation) × (1 + appreciationRate/100)^exitYear
-total profit     = cumulative cashflow + sale price − remaining balance
+selling costs    = sale price × sellingCostRate/100   (0 unless given)
+total profit     = cumulative cashflow + sale price − selling costs − remaining balance
                    (cumulative cashflow already nets off the down payment)
 ROI              = total profit / down payment × 100
 annualized ROI   = ((1 + total profit/down payment)^(1/exitYear) − 1) × 100

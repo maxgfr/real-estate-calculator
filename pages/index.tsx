@@ -110,7 +110,8 @@ type Key =
   | "rentIncreaseRate"
   | "expenseInflationRate"
   | "capexRate"
-  | "exitYear";
+  | "exitYear"
+  | "sellingCostRate";
 
 type Field = {
   key: Key;
@@ -136,6 +137,7 @@ const sections: Section[] = [
       { key: "houseWorks", name: "Renovation budget", step: 1000, placeholder: "0", min: 0, tooltip: "Total cost of planned renovations. Added to the property base value for appreciation calculations and to total investment." },
       { key: "appreciationRate", name: "Annual property appreciation (%)", step: 0.5, placeholder: "e.g. 2", min: -10, max: 20, tooltip: "Expected annual increase in property value. Historical average ~2-3% in stable markets. Set to 0 for conservative estimates. Impacts equity build-up and exit scenario." },
       { key: "exitYear", name: "Exit year (sale)", step: 1, placeholder: "e.g. 10", min: 1, max: 50, tooltip: "The year you plan to sell the property. Used to calculate sale price, capital gain, total profit, and ROI at exit." },
+      { key: "sellingCostRate", name: "Selling costs (% of sale price)", step: 0.5, placeholder: "e.g. 5", min: 0, max: 30, tooltip: "What the sale itself costs: agency commission (often 4-6% in France, when the seller pays it), diagnostics, early repayment penalty. Taken from the sale price in the exit scenario." },
     ],
   },
   {
@@ -236,6 +238,7 @@ const defaultState: State = {
   expenseInflationRate: 2,
   capexRate: 3,
   exitYear: 25,
+  sellingCostRate: 0,
 };
 
 const MGMT_UNIT_VALUES = ["percent", "monthsPerYear"] as const;
@@ -485,6 +488,7 @@ const Home: NextPage = () => {
         managementRate: inputs.managementRate,
         capexRate: inputs.capexRate,
         exitYear: inputs.exitYear,
+        sellingCostRate: inputs.sellingCostRate,
         dscr: ratioOrNull(dscr),
         grm: ratioOrNull(grm),
         totalPrice: totalPriceExact,
@@ -905,13 +909,16 @@ const Home: NextPage = () => {
                   <>
                     <SectionLabel label={`Exit scenario (year ${inputs.exitYear})`} />
                     <FlexRow label="Sale price" value={formatCurrency(String(exitScenario.salePrice))} tooltip={`Estimated sale price at year ${inputs.exitYear} based on ${inputs.appreciationRate}%/yr appreciation.`} />
+                    {exitScenario.sellingCosts > 0 && (
+                      <FlexRow label="Selling costs" value={formatCurrency(String(-exitScenario.sellingCosts))} color={textCashflowNegative} tooltip={`${inputs.sellingCostRate}% of the sale price.`} />
+                    )}
                     <FlexRow label="Capital gain" value={formatCurrency(String(exitScenario.capitalGain))} color={exitScenario.capitalGain >= 0 ? textCashflowPositive : textCashflowNegative} tooltip="Sale price minus original purchase price and renovation." />
                     <FlexRow label="Remaining balance" value={formatCurrency(String(exitScenario.remainingBalance))} tooltip="Outstanding loan balance at the exit year." />
                     <FlexRow
                       label="Total profit"
                       value={formatCurrency(String(exitScenario.totalProfit))}
                       color={exitScenario.totalProfit >= 0 ? textCashflowPositive : textCashflowNegative}
-                      tooltip="Cumulative cashflow + sale price − remaining loan balance. The total money you walk away with."
+                      tooltip="Cumulative cashflow + sale price − selling costs − remaining loan balance. The total money you walk away with."
                     />
                     <FlexRow
                       label="ROI"
@@ -959,7 +966,7 @@ const Home: NextPage = () => {
 
                 <Box as="details" fontSize="xs" color={textLabel} pt={2}>
                   <Box as="summary" cursor="pointer" py={1}>
-                    Before tax, loan insurance and selling costs: what these figures leave out
+                    Before tax and loan insurance: what these figures leave out
                   </Box>
                   <Box as="ul" pl={4} mt={1}>
                     {MODEL_CAVEATS.map((caveat) => <li key={caveat}>{caveat}</li>)}
@@ -1267,7 +1274,7 @@ const formulas = [
   {
     title: "Exit Scenario (Sale Simulation)",
     formula: "Sale price = (Purchase price + Renovation) x (1 + Appreciation)^N\nRemaining balance = Outstanding loan at year N\nCapital gain = Sale price - Purchase price - Renovation\nTotal profit = Cumulative cashflow + Sale price - Remaining balance\nROI = Total profit / Down payment x 100\nAnnualized ROI = ((1 + ROI/100)^(1/N) - 1) x 100",
-    note: "Simulates selling the property at a chosen year. Accounts for all cashflows, loan paydown, and appreciation.",
+    note: "Simulates selling the property at a chosen year. Accounts for all cashflows, loan paydown, appreciation and selling costs.",
   },
   {
     title: "Stress Test Scenarios",

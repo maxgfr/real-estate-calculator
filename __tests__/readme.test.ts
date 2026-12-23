@@ -77,6 +77,7 @@ describe("README inputs table", () => {
     "Renovation budget": "houseWorks",
     "Annual property appreciation (%)": "appreciationRate",
     "Exit year (sale)": "exitYear",
+    "Selling costs (% of sale price)": "sellingCostRate",
     "Loan amount": "bankLoan",
     "Interest rate (%)": "bankRate",
     "Loan term (years)": "bankLoanPeriod",

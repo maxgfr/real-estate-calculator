@@ -11,7 +11,7 @@ const OVER_FINANCED: DealInputs = {
   ...DEAL_DEFAULTS,
   housingPrice: 200000, notaryFees: 16000, houseWorks: 20000, bankLoan: 250000,
   bankRate: 4.2, bankLoanPeriod: 20, rent: 1400, propertyTax: 1800, monthlyCosts: 200,
-  managementRate: 8, capexRate: 6, vacancyRate: 8, appreciationRate: -1, exitYear: 12,
+  managementRate: 8, capexRate: 6, vacancyRate: 8, appreciationRate: -1, exitYear: 12, sellingCostRate: 5,
 };
 
 describe('analyzeDeal', () => {

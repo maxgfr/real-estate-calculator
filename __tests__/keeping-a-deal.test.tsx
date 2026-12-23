@@ -53,7 +53,7 @@ const open = (address: Query = {}) => {
 };
 const field = (name: RegExp) => screen.getByLabelText(name) as HTMLInputElement;
 const type = async (input: HTMLInputElement, text: string) => {
-  const user = userEvent.setup();
+  const user = userEvent.setup({ delay: null });
   await user.clear(input);
   await user.type(input, text);
 };
@@ -189,7 +189,7 @@ it("prints a rounded-away loss as 0, not -0", () => {
 it("says next to the results what they leave out", () => {
   open();
   expect(screen.getByText(/no rental income tax/)).toBeInTheDocument();
-  expect(screen.getByText(/No selling costs/)).toBeInTheDocument();
+  expect(screen.getByText(/Selling costs .* are left out unless you enter them/)).toBeInTheDocument();
 });
 
 it("opens the explanation of a field on a tap", async () => {

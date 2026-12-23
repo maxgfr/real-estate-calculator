@@ -6,7 +6,7 @@
  * the browser and any other consumer read the same numbers by construction.
  *
  * The model is **pre-tax**: no rental income tax, no capital gains tax on exit,
- * no mortgage insurance, no selling costs. See `MODEL_CAVEATS`.
+ * no mortgage insurance. See `MODEL_CAVEATS`.
  */
 import {
   computeDealProfileScores,
@@ -52,6 +52,8 @@ export type DealInputs = {
   appreciationRate: number;
   /** Year of the planned sale, used by the exit scenario. */
   exitYear: number;
+  /** Costs of the sale, % of the sale price: agency commission, diagnostics, penalty. */
+  sellingCostRate: number;
   bankLoan: number;
   /** Annual mortgage interest rate, %. */
   bankRate: number;
@@ -81,6 +83,7 @@ export const DEAL_DEFAULTS: DealInputs = {
   houseWorks: 0,
   appreciationRate: 1.5,
   exitYear: 25,
+  sellingCostRate: 0,
   bankLoan: 120000,
   bankRate: 3.5,
   bankLoanPeriod: 25,
@@ -98,7 +101,7 @@ export const DEAL_DEFAULTS: DealInputs = {
 export const MODEL_CAVEATS = [
   "Pre-tax: no rental income tax and no regime modelling (micro-foncier, réel, LMNP); mortgage interest is never treated as deductible.",
   "No capital gains tax, holding-period allowances or social levies on the sale.",
-  "No selling costs: agency commission, diagnostics, early repayment penalty.",
+  "Selling costs (agency commission, diagnostics, early repayment penalty) are left out unless you enter them, and then count in the exit scenario only.",
   "No mortgage insurance, arrangement or guarantee fees.",
   "Cumulative figures sum nominal amounts across up to 40 years; there is no discounting, so annualized ROI is a CAGR on the down payment, not an IRR — it ignores when the cash arrives.",
   "The stress test varies vacancy, rent growth and expense inflation only. Interest rate and appreciation are not stressed.",
@@ -151,7 +154,7 @@ export type DealAnalysis = {
 
 export function analyzeDeal(inputs: DealInputs): DealAnalysis {
   const {
-    housingPrice, notaryFees, houseWorks, appreciationRate, exitYear,
+    housingPrice, notaryFees, houseWorks, appreciationRate, exitYear, sellingCostRate,
     bankLoan, bankRate, bankLoanPeriod, rent, propertyTax, monthlyCosts,
     managementRate, capexRate, vacancyRate, rentIncreaseRate, expenseInflationRate,
   } = inputs;
@@ -222,7 +225,7 @@ export function analyzeDeal(inputs: DealInputs): DealAnalysis {
     exitScenario: computeExitScenario(
       exitYear, housingPrice, houseWorks, appreciationRate, bankLoan, bankRate, bankLoanPeriod,
       monthlyMortgageExact, downPaymentExact, rent, monthlyCosts, propertyTax,
-      vacancyRate, managementRate, rentIncreaseRate, expenseInflationRate, capexRate
+      vacancyRate, managementRate, rentIncreaseRate, expenseInflationRate, capexRate, sellingCostRate
     ),
     stressScenarios: computeStressScenarios(
       rent, monthlyCosts, propertyTax, vacancyRate, monthlyMortgageExact, rentIncreaseRate,

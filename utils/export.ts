@@ -30,6 +30,7 @@ export type ExportInputs = {
   expenseInflationRate: number;
   capexRate: number;
   exitYear: number;
+  sellingCostRate: number;
 };
 
 export type ExportMetrics = {
@@ -141,6 +142,7 @@ export const RESULTS_LABELS = [
   "Breakeven year",
   // Exit scenario
   "Sale price",
+  "Selling costs",
   "Capital gain",
   "Remaining balance",
   "Total profit",
@@ -234,9 +236,10 @@ export function buildExportSheets(
     ["", "", ""],
     ["--- Exit scenario ---", "", `At year ${inputs.exitYear}`],
     ["Sale price", exitScenario?.salePrice ?? 0, "With appreciation"],
+    ["Selling costs", exitScenario?.sellingCosts ?? 0, `${inputs.sellingCostRate} % of the sale price`],
     ["Capital gain", exitScenario?.capitalGain ?? 0, "Sale price - purchase - renovation"],
     ["Remaining balance", exitScenario?.remainingBalance ?? 0, "Outstanding loan"],
-    ["Total profit", exitScenario?.totalProfit ?? 0, "Cashflow + sale - balance"],
+    ["Total profit", exitScenario?.totalProfit ?? 0, "Cashflow + sale - selling costs - balance"],
     ["ROI", exitScenario?.roi ?? "N/A", ""],
     ["Annualized ROI", exitScenario?.annualizedRoi ?? "N/A", ""],
   ];

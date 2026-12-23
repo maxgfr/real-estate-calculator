@@ -325,7 +325,8 @@ export function computeROIByExitYear(
   managementRate: number,
   rentIncreaseRate: number,
   expenseInflationRate: number,
-  capexRate: number = 0
+  capexRate: number = 0,
+  sellingCostRate: number = 0
 ) {
   // ROI on equity is undefined without equity at risk.
   const data: { year: number; roi: number | null }[] = [];
@@ -335,7 +336,7 @@ export function computeROIByExitYear(
     const result = computeExitScenario(
       y, housingPrice, houseWorks, appreciationRate, loanAmount, bankRate, bankLoanPeriod,
       monthlyMortgage, downPayment, monthlyRent, monthlyCosts, annualPropertyTax,
-      vacancyRate, managementRate, rentIncreaseRate, expenseInflationRate, capexRate
+      vacancyRate, managementRate, rentIncreaseRate, expenseInflationRate, capexRate, sellingCostRate
     );
     if (result) {
       // 'N/A' means the loss exceeded the whole down payment, so no annualised

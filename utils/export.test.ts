@@ -31,6 +31,7 @@ const inputs: ExportInputs = {
   expenseInflationRate: 2,
   capexRate: 3,
   exitYear: 25,
+  sellingCostRate: 0,
 };
 
 const metrics: ExportMetrics = {
@@ -70,6 +71,7 @@ const projections: ExportProjections = {
 
 const exitScenario: ExitScenarioResult = {
   salePrice: 217399,
+  sellingCosts: 0,
   remainingBalance: 0,
   capitalGain: 67399,
   cumulativeCashflow: -10523,
