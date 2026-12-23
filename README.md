@@ -4,6 +4,8 @@
 
 **Calculate rental property ROI, cashflow, and yield in seconds.** Make smarter real estate investment decisions with our free calculator — pre-filled with realistic defaults so you can start immediately.
 
+**[Open the calculator](https://real-estate-calculator.maxgfr.fr/)**
+
 ## Features
 
 - **20+ financial metrics** — cashflow, yields, cash-on-cash, DSCR, GRM, Cap Rate, 1% Rule, OER, break-even rent, breakeven year, exit scenario ROI, and more

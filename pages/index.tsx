@@ -65,6 +65,34 @@ import {
 import { analyzeDeal, MODEL_CAVEATS } from "../utils/deal";
 import { wholePaymentsTerm } from "../utils/model";
 
+// What search engines and link previews read.
+const SITE = "https://real-estate-calculator.maxgfr.fr/";
+const TITLE = "Real Estate ROI Calculator: rental cashflow and yield";
+const DESCRIPTION =
+  "Enter a price, a loan and a rent to see the cashflow, yields, yearly costs and profit on resale of a rental property. Before income tax, with Excel export.";
+const STRUCTURED_DATA = {
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  name: "Real Estate ROI Calculator",
+  url: SITE,
+  description: DESCRIPTION,
+  image: `${SITE}og.png`,
+  applicationCategory: "FinanceApplication",
+  operatingSystem: "Any",
+  inLanguage: ["en"],
+  isAccessibleForFree: true,
+  offers: { "@type": "Offer", price: "0", priceCurrency: "EUR" },
+  featureList: [
+    "Monthly mortgage payment calculation",
+    "Cashflow analysis",
+    "Gross and net yield calculation",
+    "Profit on resale and stress test",
+    "Excel export",
+  ],
+  sameAs: "https://github.com/maxgfr/real-estate-calculator",
+  author: { "@type": "Person", name: "Maxime Golfier", url: "https://maxgfr.fr/" },
+};
+
 type Key =
   | "housingPrice"
   | "notaryFees"
@@ -528,80 +556,31 @@ const Home: NextPage = () => {
       paddingY={{ base: "16px", md: "32px" }}
     >
       <Head>
-        <title>Real Estate ROI Calculator</title>
-        <meta
-          name="description"
-          content="Calculate rental property ROI, cashflow, and yield. Free Excel export. Make smarter real estate investment decisions."
-        />
-        <meta name="keywords" content="Real Estate ROI Calculator, rental yield, cashflow calculator, mortgage calculator, investment property ROI, landlord tools" />
-        <link rel="canonical" href="https://real-estate-calculator.maxgfr.fr/" />
+        <title>{TITLE}</title>
+        <meta name="description" content={DESCRIPTION} />
+        <link rel="canonical" href={SITE} />
 
         {/* Favicon and Icons */}
         <link rel="icon" type="image/svg+xml" href={`${basePath}/favicon.svg`} />
         <link rel="apple-touch-icon" href={`${basePath}/icon.svg`} />
         <link rel="manifest" href={`${basePath}/manifest.json`} />
 
-        {/* Open Graph */}
+        {/* Link previews */}
         <meta property="og:type" content="website" />
-        <meta property="og:title" content="Real Estate ROI Calculator" />
-        <meta property="og:description" content="Calculate rental property ROI, cashflow, and yield. Free Excel export. Make smarter real estate investment decisions." />
-        <meta property="og:url" content="https://real-estate-calculator.maxgfr.fr/" />
+        <meta property="og:site_name" content="Real Estate ROI Calculator" />
+        <meta property="og:title" content={TITLE} />
+        <meta property="og:description" content={DESCRIPTION} />
+        <meta property="og:url" content={SITE} />
+        <meta property="og:image" content={`${SITE}og.png`} />
+        <meta property="og:image:width" content="1200" />
+        <meta property="og:image:height" content="630" />
         <meta property="og:locale" content="en_US" />
-
-        {/* Twitter Card */}
         <meta name="twitter:card" content="summary_large_image" />
-        <meta name="twitter:title" content="Real Estate ROI Calculator" />
-        <meta name="twitter:description" content="Calculate rental property ROI, cashflow, and yield. Free Excel export." />
 
-        {/* JSON-LD Structured Data */}
+        {/* JSON-LD structured data */}
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{
-            __html: JSON.stringify({
-              "@context": "https://schema.org",
-              "@type": "WebApplication",
-              "name": "Real Estate ROI Calculator",
-              "description": "Calculate rental property ROI, cashflow, and yield. Free Excel export for real estate investors.",
-              "url": "https://real-estate-calculator.maxgfr.fr/",
-              "applicationCategory": "FinanceApplication",
-              "operatingSystem": "Web",
-              "offers": {
-                "@type": "Offer",
-                "price": "0",
-                "priceCurrency": "USD"
-              },
-              "featureList": [
-                "Monthly mortgage payment calculation",
-                "Cashflow analysis",
-                "Gross and net yield calculation",
-                "Excel export functionality",
-                "Dark/Light theme support"
-              ],
-              "author": {
-                "@type": "Organization",
-                "name": "real-estate-calculator"
-              }
-            }),
-          }}
-        />
-
-        {/* JSON-LD SoftwareApplication */}
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{
-            __html: JSON.stringify({
-              "@context": "https://schema.org",
-              "@type": "SoftwareApplication",
-              "name": "Real Estate ROI Calculator",
-              "applicationCategory": "FinanceApplication",
-              "operatingSystem": "Web",
-              "offers": {
-                "@type": "Offer",
-                "price": "0",
-                "priceCurrency": "USD"
-              },
-            }),
-          }}
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(STRUCTURED_DATA) }}
         />
       </Head>
 
