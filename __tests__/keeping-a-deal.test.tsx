@@ -10,6 +10,13 @@ import { ChakraProvider } from "@chakra-ui/react";
 import Home from "../pages/index";
 import { analyzeDeal, DEAL_DEFAULTS } from "../utils/deal";
 
+// The real calculation, which one test replaces for a case that no input can reach.
+jest.mock("../utils/deal", () => {
+  const actual = jest.requireActual("../utils/deal");
+  return { ...actual, analyzeDeal: jest.fn(actual.analyzeDeal) };
+});
+const { analyzeDeal: realAnalyzeDeal } = jest.requireActual<typeof import("../utils/deal")>("../utils/deal");
+
 const mockChartsRender = jest.fn();
 jest.mock("next/dynamic", () => () => {
   const ChartsStub = (props: Record<string, unknown>) => {
@@ -162,7 +169,11 @@ it("holds a year typed as a date within the field's bounds, and says so", () => 
 });
 
 it("never prints an undefined break-even year", () => {
-  open({ bankLoan: "0", bankLoanPeriod: "0" });
+  // A deal without projections. The page raises a term of 0 to 1 year, so no address gives one.
+  jest.mocked(analyzeDeal).mockImplementation((inputs) => ({ ...realAnalyzeDeal(inputs), projections: null }));
+  open();
+  jest.mocked(analyzeDeal).mockImplementation(realAnalyzeDeal);
+  expect(screen.getByText("BREAKEVEN").parentElement).toHaveTextContent(/N\/A$/);
   expect(document.body.textContent).not.toContain("undefined");
 });
 
