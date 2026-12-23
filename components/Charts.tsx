@@ -24,7 +24,7 @@ import {
   PolarAngleAxis,
   PolarRadiusAxis,
 } from "recharts";
-import { computeExitScenario, computeStressScenarios, computeDealProfileScores } from "../utils";
+import { computeExitScenario, computeProfitComposition, computeStressScenarios, computeDealProfileScores } from "../utils";
 import { projectionHorizon } from "../utils/model";
 import Help from "./Help";
 import {
@@ -388,15 +388,10 @@ function Charts(props: ChartsProps) {
     [exitYear, housingPrice, houseWorks, appreciationRate, loanAmount, bankRate, bankLoanPeriod, monthlyMortgage, downPayment, monthlyRent, monthlyCosts, annualPropertyTax, vacancyRate, managementRate, rentIncreaseRate, expenseInflationRate, capexRate]
   );
 
-  // Profit composition (for exit scenario donut)
-  const profitCompositionData = useMemo(() => {
-    if (!exitScenarioData) return [];
-    return [
-      { name: "Cumulative cashflow", value: Math.max(0, exitScenarioData.cumulativeCashflow) },
-      { name: "Capital gain", value: Math.max(0, exitScenarioData.capitalGain) },
-      { name: "Equity paid", value: Math.max(0, exitScenarioData.equityPaid) },
-    ].filter((d) => d.value > 0);
-  }, [exitScenarioData]);
+  const profitCompositionData = useMemo(
+    () => (exitScenarioData ? computeProfitComposition(exitScenarioData, downPayment, notaryFees) : []),
+    [exitScenarioData, downPayment, notaryFees]
+  );
 
   // ROI by exit year
   const roiByExitYearData = useMemo(
@@ -445,8 +440,6 @@ function Charts(props: ChartsProps) {
   const loanEndYear = Math.ceil(bankLoanPeriod);
   const horizon = projectionHorizon(bankLoanPeriod);
   const xAxisIntervalLong = horizon > 25 ? 4 : horizon > 15 ? 2 : 0;
-
-  const PROFIT_COLORS = ["#4299E1", "#48BB78", "#ED8936"];
 
   return (
     <Box mt={6}>
@@ -806,19 +799,22 @@ function Charts(props: ChartsProps) {
           </Text>
           <Grid templateColumns={{ base: "1fr", md: "1fr 1fr" }} gap={4}>
             {/* Profit Composition */}
-            {profitCompositionData.length > 0 && exitScenarioData && (
+            {profitCompositionData.length > 0 && (
               <GridItem>
-                <ChartCard title="Profit Composition at Exit" info={`Breakdown of total profit if you sell at year ${exitYear}. Shows where your returns come from: cumulative rental cashflow, capital gain from appreciation, and equity from loan repayment.`} {...cardProps}>
+                <ChartCard title="Profit Composition at Exit" info={`Breakdown of total profit if you sell at year ${exitYear}: rental cashflow since the purchase, capital gain from appreciation and loan repaid, less the closing costs. Green adds to the profit, red takes away from it, and the parts add up to the total in blue.`} {...cardProps}>
                   <ResponsiveContainer width="100%" height={230}>
-                    <PieChart>
-                      <Pie data={profitCompositionData} dataKey="value" nameKey="name" cx="50%" cy="50%" innerRadius={50} outerRadius={80} paddingAngle={2}>
-                        {profitCompositionData.map((_, i) => (
-                          <Cell key={i} fill={PROFIT_COLORS[i % PROFIT_COLORS.length]} />
-                        ))}
-                      </Pie>
+                    <BarChart data={profitCompositionData} margin={{ left: 5, right: 10 }}>
+                      <CartesianGrid strokeDasharray="3 3" stroke={gridStroke} />
+                      <XAxis dataKey="name" tick={{ fill: textColor, fontSize: 10 }} interval={0} angle={-30} textAnchor="end" height={50} />
+                      <YAxis tick={{ fill: textColor, fontSize: 12 }} tickFormatter={(v) => formatCurrencyShort(Number(v))} />
                       <RechartsTooltip formatter={(value) => formatCurrencyFull(Number(value))} contentStyle={tooltipStyle} />
-                      <Legend wrapperStyle={{ fontSize: "11px", color: textColor }} />
-                    </PieChart>
+                      <ReferenceLine y={0} stroke={textColor} strokeDasharray="3 3" />
+                      <Bar dataKey="value" name="Amount">
+                        {profitCompositionData.map((entry) => (
+                          <Cell key={entry.name} fill={entry.isTotal ? "#4299E1" : entry.value >= 0 ? "#48BB78" : "#FC8181"} />
+                        ))}
+                      </Bar>
+                    </BarChart>
                   </ResponsiveContainer>
                 </ChartCard>
               </GridItem>

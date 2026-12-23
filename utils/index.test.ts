@@ -12,6 +12,7 @@ import {
   getDSCR,
   getGRM,
   computeExitScenario,
+  computeProfitComposition,
   computeStressScenarios,
   computeDealProfileScores,
   getCapRate,
@@ -19,6 +20,7 @@ import {
   getOER,
   getEffectiveManagementRatePercent,
 } from './index';
+import { analyzeDeal, DEAL_DEFAULTS, type DealInputs } from './deal';
 
 describe('getMonthlyMortgagePayment', () => {
   it('should calculate monthly payment correctly', () => {
@@ -370,6 +372,36 @@ describe('computeExitScenario', () => {
     if (!r10 || !r20) return;
     // Annualized ROI should be in a reasonable range (not exploding like total ROI)
     expect(Math.abs(Number(r10.annualizedRoi) - Number(r20.annualizedRoi))).toBeLessThan(5);
+  });
+});
+
+describe('computeProfitComposition', () => {
+  const compositionOf = (inputs: DealInputs) => {
+    const { exitScenario, downPaymentExact } = analyzeDeal(inputs);
+    return computeProfitComposition(exitScenario!, downPaymentExact, inputs.notaryFees);
+  };
+
+  it('shows the loss of a sale after one year, not only what was gained', () => {
+    const parts = compositionOf({ ...DEAL_DEFAULTS, exitYear: 1 });
+    expect(Object.fromEntries(parts.map((p) => [p.name, p.value]))).toEqual({
+      'Rental cashflow': 287,
+      'Capital gain': 2250,
+      'Loan repaid': 3058,
+      'Closing costs': -12000,
+      'Total profit': -6405,
+    });
+  });
+
+  it.each<[string, Partial<DealInputs>]>([
+    ['the defaults', {}],
+    ['falling prices', { appreciationRate: -3, exitYear: 7 }],
+    ['a renovation and cents', { houseWorks: 20000.25, housingPrice: 150000.5 }],
+    ['a loan above the total cost', { bankLoan: 180000, exitYear: 4 }],
+    ['a cash purchase', { bankLoan: 0 }],
+  ])('adds up to the total profit: %s', (_name, inputs) => {
+    const parts = compositionOf({ ...DEAL_DEFAULTS, ...inputs });
+    const total = parts.find((p) => p.isTotal)!.value;
+    expect(parts.filter((p) => !p.isTotal).reduce((sum, p) => sum + p.value, 0)).toBeCloseTo(total, 6);
   });
 });
 

@@ -120,7 +120,7 @@ Organized in five sections: **Overview**, **Mortgage**, **Investment**, **Exit &
 | Investment | Equity Build-Up | Stacked area | Equity from payments + appreciation over time |
 | Investment | Cumulative Cashflow | Line | With breakeven marker, break-even and loan-end lines |
 | Investment | Total Return on Investment | Line | Equity + cumulative cashflow = total return |
-| Exit | Profit Composition | Donut | Cashflow, capital gain, equity at exit year |
+| Exit | Profit Composition | Bar | Rental cashflow, capital gain, loan repaid and closing costs, adding up to the total profit |
 | Exit | ROI by Exit Year | Line | Total ROI% if selling at each year (1 to horizon) |
 | Stress Test | 3-Scenario Cashflow | Composed | Optimistic/base/pessimistic curves + uncertainty area |
 

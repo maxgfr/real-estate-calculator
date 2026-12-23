@@ -297,6 +297,27 @@ export function computeExitScenario(
   };
 }
 
+/**
+ * What the profit at exit is made of, losses included: the parts add up to the total.
+ *
+ * `cumulativeCashflow` starts at minus the down payment, which bought the property
+ * and paid the closing costs. Only those costs are spent for good: the rest is in the
+ * price of the property, hence the two corrections.
+ */
+export function computeProfitComposition(
+  exit: ExitScenarioResult,
+  downPayment: number,
+  closingCosts: number
+): { name: string; value: number; isTotal?: boolean }[] {
+  return [
+    { name: "Rental cashflow", value: exit.cumulativeCashflow + downPayment },
+    { name: "Capital gain", value: exit.capitalGain },
+    { name: "Loan repaid", value: exit.equityPaid },
+    { name: "Closing costs", value: -closingCosts },
+    { name: "Total profit", value: exit.totalProfit, isTotal: true },
+  ];
+}
+
 // --- Stress test scenarios ---
 
 export type StressScenarioResult = {

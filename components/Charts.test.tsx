@@ -148,6 +148,13 @@ describe("Charts", () => {
     expect(container.querySelectorAll(".recharts-bar-rectangle").length).toBeGreaterThan(0);
   });
 
+  it("breaks the profit at exit down to its total, losses included", () => {
+    renderCharts({ ...DEAL_DEFAULTS, exitYear: 1 });
+    for (const part of ["Rental cashflow", "Loan repaid", "Total profit"]) {
+      expect(screen.getAllByText(part).length).toBeGreaterThan(0);
+    }
+  });
+
   it("survives an all-cash deal, where DSCR is infinite", () => {
     const allCash: DealInputs = { ...DEAL_DEFAULTS, bankLoan: 0, bankRate: 0 };
     expect(() => renderCharts(allCash)).not.toThrow();
