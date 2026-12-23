@@ -232,8 +232,17 @@ const dealFromQuery = (query: QueryRecord): Deal => ({
   unit: isManagementRateUnit(query.managementRateUnit) ? query.managementRateUnit : "percent",
 });
 
+/**
+ * What a link or the saved copy opens must be the deal that is calculated here. Text that
+ * is not a number would be read as the field's default there: the amount in use goes instead.
+ */
+const shareable = (key: Key, raw: string | number, unit: ManagementRateUnit): string | number =>
+  Number.isFinite(parseAmount(raw)) ? raw : amountOf(key, raw, unit);
+
 const queryFromDeal = ({ state, currency, unit }: Deal): Record<string, string> => ({
-  ...serializeStateToQuery(state),
+  ...serializeStateToQuery(
+    Object.fromEntries((Object.keys(state) as Key[]).map((key) => [key, shareable(key, state[key], unit)]))
+  ),
   currency,
   managementRateUnit: unit,
 });

@@ -126,6 +126,20 @@ it("shows no NaN for a damaged link", () => {
   expect(field(/^Purchase price/).value).toBe("150000");
 });
 
+it("shares the deal it calculates, when a field holds no number", async () => {
+  const page = open();
+  await type(field(/^Monthly rent/), "900 €");
+  expect(screen.getByText("Enter a number 0 or more. 0 is used for now.")).toBeInTheDocument();
+  reportAll();
+  expect(field(/^Monthly rent/).value).toBe("900 €");
+  const link = { ...query };
+  page.unmount();
+
+  open(link);
+  expect(field(/^Monthly rent/).value).toBe("0");
+  await waitFor(() => expect(charts().monthlyRent).toBe(0));
+});
+
 it("holds a year typed as a date within the field's bounds, and says so", () => {
   open({ exitYear: "2040" });
   expect(screen.getByText("Enter a number between 1 and 50. 50 is used for now.")).toBeInTheDocument();
