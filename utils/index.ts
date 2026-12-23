@@ -446,3 +446,16 @@ export function computeDealProfileScores(
     ...axis("GRM", grm, [10, 15, 20, 25], false),
   ];
 }
+
+/**
+ * A percentage as computed: no digit is added to a figure already rounded, so 0.68 % rounded
+ * to 0.7 is never shown as "0.70 %". "N/A", a ratio that does not exist, is shown as it is.
+ */
+export const formatPercent = (value: string): string => {
+  if (value === 'N/A') return value;
+  const decimals = value.split('.')[1]?.length ?? 0;
+  return (Number(value) + 0).toLocaleString('en-US', {
+    minimumFractionDigits: decimals,
+    maximumFractionDigits: decimals,
+  }) + ' %';
+};

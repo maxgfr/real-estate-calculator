@@ -1,5 +1,6 @@
 import {
   getLTV,
+  formatPercent,
   getTotalMortgageInterest,
   getMonthlyMortgagePayment,
   getTotalMortgageCost,
@@ -604,5 +605,19 @@ describe('returns with no equity at risk', () => {
     );
     expect(result?.roi).toBe('N/A');
     expect(result?.annualizedRoi).toBe('N/A');
+  });
+});
+
+describe('formatPercent', () => {
+  it('does not show more precision than the figure has', () => {
+    // 0.683 % and 80.04 %: "0.70 %" and "80.00 %" would claim a digit that is wrong.
+    expect(formatPercent(getCashOnCash(287, 42000))).toBe('0.7 %');
+    expect(formatPercent(getLTV(120060, 150000))).toBe('80.0 %');
+  });
+
+  it('keeps the two decimals of a yield, and N/A', () => {
+    expect(formatPercent('4.60')).toBe('4.60 %');
+    expect(formatPercent('N/A')).toBe('N/A');
+    expect(formatPercent('-0.0')).toBe('0.0 %');
   });
 });

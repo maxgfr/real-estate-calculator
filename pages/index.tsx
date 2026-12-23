@@ -53,6 +53,7 @@ import {
 import { InfoOutlineIcon, MoonIcon, SunIcon } from "@chakra-ui/icons";
 
 import {
+  formatPercent,
   getEffectiveManagementRatePercent,
   ratioOrNull,
   type ManagementRateUnit,
@@ -217,13 +218,6 @@ const makeFormatCurrency = (currency: Currency) => (value: string): string =>
     style: "currency",
     currency,
   });
-
-/** "N/A", a ratio that does not exist, is shown as it is. */
-const formatPercent = (value: string): string =>
-  value === "N/A" ? value : (Number(value) + 0).toLocaleString("en-US", {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  }) + " %";
 
 const defaultState: State = {
   housingPrice: 150000,
