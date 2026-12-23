@@ -347,8 +347,8 @@ const Home: NextPage = () => {
     let converted: number = current;
     if (isFinite(current) && current > 0) {
       converted = next === "monthsPerYear" ? (current * 12) / 100 : (current * 100) / 12;
-      // Round to 2 decimals for readability
-      converted = Math.round(converted * 100) / 100;
+      // 8 decimals: enough to change no figure, and to come back to the value entered.
+      converted = Number(converted.toFixed(8));
     }
     changeDeal({ ...deal, state: { ...state, managementRate: converted }, unit: next });
   };

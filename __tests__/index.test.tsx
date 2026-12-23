@@ -167,6 +167,25 @@ describe("calculator page", () => {
     await waitFor(() => expect(rowValue("Net yield")).toBe(netYieldBefore));
   });
 
+  it("changes no figure when the management fee unit switches, there and back", async () => {
+    const user = userEvent.setup();
+    query = { ...query, rent: "10000", vacancyRate: "0", managementRate: "7.8", managementRateUnit: "percent" };
+    renderPage();
+    const switchTo = async (unit: string) => {
+      await user.click(screen.getByRole("button", { name: "Management fee unit" }));
+      await user.click(await screen.findByRole("menuitem", { name: unit }));
+    };
+    const before = rowValue("Monthly cashflow");
+
+    await switchTo("months / year");
+    expect(screen.getByLabelText(/Management fees \(months\/year\)/)).toHaveValue("0.936");
+    expect(rowValue("Monthly cashflow")).toBe(before);
+
+    await switchTo("% of rent");
+    expect(screen.getByLabelText(/Management fees \(% of rent\)/)).toHaveValue("7.8");
+    expect(rowValue("Monthly cashflow")).toBe(before);
+  });
+
   it("resets every field back to the defaults", async () => {
     const user = userEvent.setup();
     query = { ...query, housingPrice: "999000" };
