@@ -152,8 +152,16 @@ describe("numbers as people write them", () => {
   it.each([
     ["3,5", 3.5], ["3.5", 3.5], ["-1,5", -1.5], ["150 000", 150000], ["150\u202f000", 150000], ["150,000", 150000],
     ["1,250,000.5", 1250000.5], ["1.250.000,5", 1250000.5], ["150'000", 150000], ["3,", 3], ["", 0],
+    ["1,234,567", 1234567], ["0,125", 0.125], ["3.875", 3.875], ["0,125,000", NaN],
   ])("reads %s", (typed, value) => {
     expect(parseAmount(typed)).toBe(value);
+  });
+
+  it.each([
+    ["3,875", 20, 3.875], ["-1,250", 20, -1.25], ["1,234,567", 20, 1234567],
+    ["3,875", Number.MAX_SAFE_INTEGER, 3875], ["150,000", Number.MAX_SAFE_INTEGER, 150000],
+  ])("reads %s in a field that goes up to %d", (typed, max, value) => {
+    expect(parseAmount(typed, max)).toBe(value);
   });
 
   it("does not make a number out of text", () => {

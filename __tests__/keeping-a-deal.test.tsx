@@ -83,6 +83,18 @@ it("reads a decimal comma", async () => {
   await waitFor(() => expect(charts().bankRate).toBe(3.7));
 });
 
+it.each([
+  [/^Interest rate/, "3,875", "bankRate", 3.875],
+  [/^Interest rate/, "0,125", "bankRate", 0.125],
+  [/^Purchase price/, "150,000", "housingPrice", 150000],
+  [/^Purchase price/, "1,234,567", "housingPrice", 1234567],
+])("lets the field %s decide how %s is read", async (name, typed, prop, value) => {
+  open({ housingPrice: "111000" });
+  await type(field(name), typed);
+  await waitFor(() => expect(charts()[prop]).toBe(value));
+  expect(screen.queryByText(/is used for now/)).not.toBeInTheDocument();
+});
+
 it("gives the deal back after a reset", async () => {
   const user = userEvent.setup();
   open({ housingPrice: "345678", rent: "1500", currency: "USD" });

@@ -148,9 +148,9 @@ const amountOf = (key: Key, raw: string | number, unit: ManagementRateUnit): num
 
 /** Says so when a field does not hold the number used for it. */
 const fieldProblem = (key: Key, raw: string | number, unit: ManagementRateUnit): string | null => {
-  const typed = parseAmount(raw);
   const min = FIELDS[key].min ?? 0;
   const max = maxOf(key, unit);
+  const typed = parseAmount(raw, max);
   if (typed >= min && typed <= max) return null;
   if (String(raw).trim() === "" && min <= 0) return null;
   const range = max === Number.MAX_SAFE_INTEGER ? `${min} or more` : `between ${min} and ${max}`;
@@ -341,7 +341,7 @@ const Home: NextPage = () => {
     if (next === managementRateUnit) return;
     // Convert the displayed value so the underlying economic rate stays identical:
     //   8% ⇄ 0.96 months/year, 10% ⇄ 1.2 months/year, etc.
-    const current = parseAmount(state.managementRate);
+    const current = parseAmount(state.managementRate, maxOf("managementRate", managementRateUnit));
     let converted: number = current;
     if (isFinite(current) && current > 0) {
       converted = next === "monthsPerYear" ? (current * 12) / 100 : (current * 100) / 12;

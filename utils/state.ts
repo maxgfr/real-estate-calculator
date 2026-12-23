@@ -49,19 +49,23 @@ export function serializeStateToQuery<T extends Record<string, string | number>>
  * The number behind what was typed or pasted, `NaN` if there is none. Empty is 0.
  *
  * Both notations are read: "3,5" and "3.5" are the same rate, "150 000" and
- * "150,000" the same price. A comma is a thousands separator only where it can
- * be nothing else but one: groups of exactly three digits.
+ * "150,000" the same price. A comma before exactly three digits is ambiguous:
+ * "3,875" is a loan rate in France and a price in the United States. It separates
+ * thousands, unless the number starts with 0 or would then exceed `max`, the
+ * largest number that the field accepts.
  */
-export function parseAmount(raw: string | number): number {
+export function parseAmount(raw: string | number, max = Infinity): number {
   let text = String(raw).replace(/[\s'\u2019]/g, "");
-  if (/^[-+]?\d{1,3}(,\d{3})+(\.\d*)?$/.test(text)) text = text.replace(/,/g, "");
+  const thousands = /^[-+]?[1-9]\d{0,2}(,\d{3})+(\.\d*)?$/.test(text) ? text.replace(/,/g, "") : null;
+  const ambiguous = /^[-+]?\d+,\d+$/.test(text);
+  if (thousands !== null && !(ambiguous && Math.abs(Number(thousands)) > max)) text = thousands;
   else if (/^[-+]?\d{1,3}(\.\d{3})+,\d*$/.test(text)) text = text.replace(/\./g, "");
   return Number(text.replace(",", "."));
 }
 
 /** `parseAmount` held within the bounds of a field; what is not a number counts as 0. */
 export function boundedAmount(raw: string | number, min: number, max: number): number {
-  const value = parseAmount(raw);
+  const value = parseAmount(raw, max);
   return Math.min(max, Math.max(min, Number.isFinite(value) ? value : 0));
 }
 
