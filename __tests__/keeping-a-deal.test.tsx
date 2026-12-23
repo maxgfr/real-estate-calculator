@@ -2,7 +2,7 @@
  * What a person typed must survive: a router slower than the keyboard, a decimal
  * comma, a reset, a closed page, a damaged link.
  */
-import { act, render, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { useSyncExternalStore } from "react";
 import { ChakraProvider } from "@chakra-ui/react";
@@ -142,4 +142,12 @@ it("says next to the results what they leave out", () => {
   open();
   expect(screen.getByText(/no rental income tax/)).toBeInTheDocument();
   expect(screen.getByText(/No selling costs/)).toBeInTheDocument();
+});
+
+it("opens the explanation of a field on a tap", async () => {
+  open();
+  // fireEvent.click alone: a tap brings no hover and, on iOS, no focus.
+  fireEvent.click(screen.getByRole("button", { name: "About Closing costs (notary, agency...)" }));
+  expect(await screen.findByRole("tooltip")).toHaveTextContent(/notary/i);
+  expect(field(/^Closing costs/).tagName).toBe("INPUT");
 });

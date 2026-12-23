@@ -35,7 +35,7 @@
 pnpm install   # Install dependencies
 pnpm dev       # Start dev server (http://localhost:3000)
 pnpm build     # Production build
-pnpm test      # Run tests (334)
+pnpm test      # Run tests (335)
 pnpm typecheck # tsc --noEmit across the whole repo, MCP server included
 pnpm mcp       # Run the MCP server on stdio
 ```
@@ -193,6 +193,7 @@ real-estate-calculator/
 │   ├── keeping-a-deal.test.tsx # Page: typing, reset, reopening, damaged links
 │   └── readme.test.ts     # Fails if this file drifts from the code
 ├── components/
+│   ├── Help.tsx           # Explanation behind each label
 │   ├── Charts.tsx         # 18 interactive charts (recharts, rendering only)
 │   └── Charts.test.tsx    # Every chart renders, on normal and edge-case deals
 ├── utils/                 # The whole engine — pure, typed, UI-free

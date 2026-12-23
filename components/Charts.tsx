@@ -1,5 +1,5 @@
 import { memo, useMemo } from "react";
-import { Box, Grid, GridItem, HStack, Text, Tooltip, useColorModeValue } from "@chakra-ui/react";
+import { Box, Grid, GridItem, HStack, Text, useColorModeValue } from "@chakra-ui/react";
 import {
   PieChart,
   Pie,
@@ -26,6 +26,7 @@ import {
 } from "recharts";
 import { computeExitScenario, computeStressScenarios, computeDealProfileScores } from "../utils";
 import { projectionHorizon } from "../utils/model";
+import Help from "./Help";
 import {
   computeAmortization,
   computeAnnualCashflow,
@@ -133,18 +134,13 @@ function ChartCard({
   borderColor: string;
   titleColor: string;
 }) {
-  const iconColor = useColorModeValue("gray.400", "gray.500");
   return (
     <Box p={4} bg={bg} borderRadius="xl" borderWidth="1px" borderColor={borderColor}>
       <HStack spacing={1} mb={2}>
         <Text fontWeight="semibold" fontSize="sm" color={titleColor}>
           {title}
         </Text>
-        {info && (
-          <Tooltip label={info} fontSize="xs" placement="top" hasArrow maxW="280px" shouldWrapChildren>
-            <Box as="span" color={iconColor} cursor="help" fontSize="xs">&#9432;</Box>
-          </Tooltip>
-        )}
+        {info && <Help about={title} text={info} />}
       </HStack>
       {children}
     </Box>

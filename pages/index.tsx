@@ -14,6 +14,8 @@ import {
   type QueryRecord,
 } from "../utils/state";
 
+import Help from "../components/Help";
+
 const Charts = dynamic(() => import("../components/Charts"), { ssr: false });
 import {
   Box,
@@ -253,13 +255,13 @@ const Home: NextPage = () => {
   const bgCashflowNegative = useColorModeValue("red.50", "red.900");
   const borderCashflowPositive = useColorModeValue("green.200", "green.700");
   const borderCashflowNegative = useColorModeValue("red.200", "red.700");
-  const textCashflowPositive = useColorModeValue("green.600", "green.400");
+  const textCashflowPositive = useColorModeValue("green.700", "green.400");
   const textCashflowNegative = useColorModeValue("red.600", "red.400");
   const bgRendementBon = useColorModeValue("green.50", "green.900");
   const bgRendementFaible = useColorModeValue("gray.50", "gray.800");
   const borderRendementBon = useColorModeValue("green.200", "green.700");
   const borderRendementFaible = useColorModeValue("gray.200", "gray.700");
-  const textRendementBon = useColorModeValue("green.600", "green.400");
+  const textRendementBon = useColorModeValue("green.700", "green.400");
   const textRendementFaible = useColorModeValue("gray.700", "gray.300");
   const bgRecap = useColorModeValue("gray.50", "gray.800");
   const textLabel = useColorModeValue("gray.600", "gray.400");
@@ -658,7 +660,7 @@ const Home: NextPage = () => {
               <Button onClick={onCopyLink} variant="outline" size="sm" flex={1} aria-live="polite">
                 {linkCopied ? "✅ Copied" : "🔗 Copy link"}
               </Button>
-              <Button onClick={onExport} colorScheme="blue" size="sm" flex={1}>
+              <Button onClick={onExport} colorScheme="blue" _light={{ bg: "blue.600", _hover: { bg: "blue.700" } }} size="sm" flex={1}>
                 📥 Export
               </Button>
             </HStack>
@@ -718,9 +720,7 @@ const Home: NextPage = () => {
                 <StatLabel fontSize="sm" color={textLabel}>
                   <HStack spacing={1} display="inline-flex">
                     <span>Monthly cashflow</span>
-                    <Tooltip shouldWrapChildren label="Net monthly income − monthly mortgage payment. Positive means the property pays for itself." fontSize="xs" placement="top" hasArrow maxW="240px">
-                      <InfoOutlineIcon boxSize="10px" cursor="help" opacity={0.6} />
-                    </Tooltip>
+                    <Help about="Monthly cashflow" text="Net monthly income − monthly mortgage payment. Positive means the property pays for itself." />
                   </HStack>
                 </StatLabel>
                 <StatNumber
@@ -753,9 +753,7 @@ const Home: NextPage = () => {
                 <StatLabel fontSize="sm" color={textLabel}>
                   <HStack spacing={1} display="inline-flex">
                     <span>Net yield</span>
-                    <Tooltip shouldWrapChildren label="(Net annual income / Total investment) × 100. Accounts for vacancy, costs and taxes. Target: >5% excellent, 3-5% good." fontSize="xs" placement="top" hasArrow maxW="240px">
-                      <InfoOutlineIcon boxSize="10px" cursor="help" opacity={0.6} />
-                    </Tooltip>
+                    <Help about="Net yield" text="(Net annual income / Total investment) × 100. Accounts for vacancy, costs and taxes. Target: >5% excellent, 3-5% good." />
                   </HStack>
                 </StatLabel>
                 <StatNumber
@@ -1009,16 +1007,12 @@ const Home: NextPage = () => {
                     const problem = fieldProblem(key, state[key], managementRateUnit);
                     return (
                     <FormControl key={key} isInvalid={problem !== null}>
-                      <FormLabel fontSize="sm" color={textLabel} mb={1}>
-                        <HStack spacing={1} display="inline-flex">
-                          <Text as="span">{displayName}</Text>
-                          {tooltip && (
-                            <Tooltip shouldWrapChildren label={tooltip} fontSize="xs" placement="top" hasArrow maxW="280px">
-                              <InfoOutlineIcon boxSize="10px" color={textLabel} cursor="help" opacity={0.5} />
-                            </Tooltip>
-                          )}
-                        </HStack>
-                      </FormLabel>
+                      <HStack spacing={1} mb={1}>
+                        <FormLabel fontSize="sm" color={textLabel} m={0}>
+                          {displayName}
+                        </FormLabel>
+                        {tooltip && <Help about={displayName} text={tooltip} />}
+                      </HStack>
                       <HStack spacing={2} align="stretch">
                         <Input
                           // Not type="number": it drops the comma of "3,5" and leaves 35.
@@ -1086,7 +1080,7 @@ const Home: NextPage = () => {
 };
 
 const SectionLabel: React.FC<{ label: string }> = ({ label }) => {
-  const color = useColorModeValue("gray.400", "gray.500");
+  const color = useColorModeValue("gray.600", "gray.400");
   const borderColor = useColorModeValue("gray.100", "gray.700");
   return (
     <Box borderTopWidth="1px" borderColor={borderColor} pt={2} mt={1}>
@@ -1104,7 +1098,6 @@ const FlexRow: React.FC<{
   tooltip?: string;
 }> = ({ label, value, color, tooltip }) => {
   const labelColor = useColorModeValue("gray.600", "gray.400");
-  const iconColor = useColorModeValue("gray.300", "gray.600");
   const defaultColor = useColorModeValue("gray.900", "gray.100");
   const valueColor = color ?? defaultColor;
   return (
@@ -1116,11 +1109,7 @@ const FlexRow: React.FC<{
     >
       <HStack spacing={1}>
         <Text color={labelColor}>{label}</Text>
-        {tooltip && (
-          <Tooltip shouldWrapChildren label={tooltip} fontSize="xs" placement="top" hasArrow maxW="240px">
-            <InfoOutlineIcon boxSize="10px" color={iconColor} cursor="help" />
-          </Tooltip>
-        )}
+        {tooltip && <Help about={label} text={tooltip} />}
       </HStack>
       <Text fontWeight="semibold" color={valueColor}>
         {value}
