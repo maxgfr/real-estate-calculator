@@ -12,6 +12,7 @@ export type QueryRecord = Record<string, QueryValue>;
  * - Unknown keys in `query` are dropped (defends against URL tampering).
  * - Missing keys fall back to the default value.
  * - Array values (e.g. `?x=1&x=2`) take the first element.
+ * - Text where a number belongs falls back to the default value.
  */
 export function parseStateFromQuery<T extends Record<string, string | number>>(
   query: QueryRecord,
@@ -22,7 +23,9 @@ export function parseStateFromQuery<T extends Record<string, string | number>>(
     const raw = query[key];
     if (raw == null) continue;
     const v = Array.isArray(raw) ? raw[0] : raw;
-    if (typeof v === "string") result[key] = v;
+    if (typeof v !== "string") continue;
+    if (typeof defaults[key] === "number" && !Number.isFinite(parseAmount(v))) continue;
+    result[key] = v;
   }
   return result as T;
 }
@@ -40,4 +43,48 @@ export function serializeStateToQuery<T extends Record<string, string | number>>
     out[key] = String(state[key]);
   }
   return out;
+}
+
+/**
+ * The number behind what was typed or pasted, `NaN` if there is none. Empty is 0.
+ *
+ * Both notations are read: "3,5" and "3.5" are the same rate, "150 000" and
+ * "150,000" the same price. A comma is a thousands separator only where it can
+ * be nothing else but one: groups of exactly three digits.
+ */
+export function parseAmount(raw: string | number): number {
+  let text = String(raw).replace(/[\s'\u2019]/g, "");
+  if (/^[-+]?\d{1,3}(,\d{3})+(\.\d*)?$/.test(text)) text = text.replace(/,/g, "");
+  else if (/^[-+]?\d{1,3}(\.\d{3})+,\d*$/.test(text)) text = text.replace(/\./g, "");
+  return Number(text.replace(",", "."));
+}
+
+/** `parseAmount` held within the bounds of a field; what is not a number counts as 0. */
+export function boundedAmount(raw: string | number, min: number, max: number): number {
+  const value = parseAmount(raw);
+  return Math.min(max, Math.max(min, Number.isFinite(value) ? value : 0));
+}
+
+/**
+ * The last deal edited in this browser, for the next visit without a link.
+ * The key carries the site's name: the origin is shared with other sites.
+ */
+export const LAST_DEAL_KEY = "real-estate-calculator:last-deal";
+
+export function rememberDeal(query: Record<string, string>): void {
+  try {
+    localStorage.setItem(LAST_DEAL_KEY, JSON.stringify(query));
+  } catch {
+    /* full or blocked storage: the address still holds the deal */
+  }
+}
+
+/** Unchecked: hand the result to `parseStateFromQuery`, like an address. */
+export function recallDeal(): QueryRecord {
+  try {
+    const saved: unknown = JSON.parse(localStorage.getItem(LAST_DEAL_KEY) ?? "{}");
+    return typeof saved === "object" && saved !== null ? (saved as QueryRecord) : {};
+  } catch {
+    return {};
+  }
 }

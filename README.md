@@ -13,7 +13,9 @@
 - **Exit scenario** — simulate selling at any year with sale price, capital gain, total profit, ROI, and annualized ROI
 - **Stress test** — automatic optimistic/base/pessimistic scenarios with comparison table and 3-curve chart
 - **Deal scoring** — radar chart profiling deal quality across 4 axes (DSCR, CoC, Net Yield, GRM)
-- **Shareable URLs** — every input is reflected in the URL, bookmark or share any scenario
+- **Shareable URLs** — every input is reflected in the URL, bookmark or share any scenario, or press **Copy link**
+- **Nothing typed is lost** — the last deal comes back when you open the page without a link (kept in this browser only), and a reset can be undone
+- **Numbers as you write them** — `3,5` or `3.5`, `150 000` or `150,000`
 - **Excel export** — multi-sheet workbook (Purchase, Mortgage, Rental, Results) with all metrics and projections
 - **Multi-currency** — EUR, USD, GBP, CHF, CAD with correct locale formatting
 - **Dark/Light theme** — system-aware, mobile responsive
@@ -33,7 +35,7 @@
 pnpm install   # Install dependencies
 pnpm dev       # Start dev server (http://localhost:3000)
 pnpm build     # Production build
-pnpm test      # Run tests (295)
+pnpm test      # Run tests (334)
 pnpm typecheck # tsc --noEmit across the whole repo, MCP server included
 pnpm mcp       # Run the MCP server on stdio
 ```
@@ -84,7 +86,7 @@ The calculator opens with pre-filled example values — just adjust the numbers 
 | Performance | Gross yield | Annual rent / investment |
 | Performance | Net yield | Net annual income / investment |
 | Performance | Cash-on-cash | Annual cashflow / down payment (N/A if 100% financed) |
-| Performance | DSCR | Net income / mortgage (∞ if no mortgage) |
+| Performance | DSCR | NOI (before CapEx) / mortgage (∞ if no mortgage) |
 | Performance | GRM | Purchase price / annual rent |
 | Performance | Cap Rate | NOI / property value (financing-independent) |
 | Performance | 1% Rule | Monthly rent / purchase price |
@@ -184,9 +186,11 @@ leave out falls back to its default, and unknown ones are ignored, so shorter li
 real-estate-calculator/
 ├── pages/
 │   ├── index.tsx          # Main calculator (inputs + results)
+│   ├── _document.tsx      # Page language
 │   └── _app.tsx           # Chakra UI theme provider
 ├── __tests__/
 │   ├── index.test.tsx     # Page: state, URL sync, currency, Excel hand-off
+│   ├── keeping-a-deal.test.tsx # Page: typing, reset, reopening, damaged links
 │   └── readme.test.ts     # Fails if this file drifts from the code
 ├── components/
 │   ├── Charts.tsx         # 18 interactive charts (recharts, rendering only)

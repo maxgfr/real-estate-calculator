@@ -1,11 +1,18 @@
-import { useEffect, useMemo, useState } from "react";
+import { useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
 import type { NextPage } from "next";
 import Head from "next/head";
 import dynamic from "next/dynamic";
 import { useRouter } from "next/router";
-import * as XLSX from "xlsx";
 import { buildExportSheets } from "../utils/export";
-import { parseStateFromQuery, serializeStateToQuery } from "../utils/state";
+import {
+  boundedAmount,
+  parseAmount,
+  parseStateFromQuery,
+  recallDeal,
+  rememberDeal,
+  serializeStateToQuery,
+  type QueryRecord,
+} from "../utils/state";
 
 const Charts = dynamic(() => import("../components/Charts"), { ssr: false });
 import {
@@ -13,6 +20,7 @@ import {
   Button,
   Code,
   FormControl,
+  FormErrorMessage,
   FormLabel,
   Grid,
   GridItem,
@@ -51,7 +59,7 @@ import {
   rateIndicator,
   type RatedMetric,
 } from "../utils/benchmarks";
-import { analyzeDeal } from "../utils/deal";
+import { analyzeDeal, MODEL_CAVEATS } from "../utils/deal";
 
 type Key =
   | "housingPrice"
@@ -120,6 +128,33 @@ const sections: Section[] = [
   },
 ];
 
+const FIELDS = Object.fromEntries(
+  sections.flatMap((s) => s.fields).map((f) => [f.key, f])
+) as Record<Key, Field>;
+
+/** Fees entered as months of rent a year run to 12, not 100. */
+const maxOf = (key: Key, unit: ManagementRateUnit): number =>
+  key === "managementRate" && unit === "monthsPerYear" ? 12 : FIELDS[key].max ?? Number.MAX_SAFE_INTEGER;
+
+/** What the calculation uses for a field: a number, inside the bounds the field announces. */
+const amountOf = (key: Key, raw: string | number, unit: ManagementRateUnit): number => {
+  const value = boundedAmount(raw, FIELDS[key].min ?? 0, maxOf(key, unit));
+  if (key === "exitYear") return Math.round(value);
+  if (key === "bankLoanPeriod") return Math.max(1, Math.round(value * 12)) / 12;
+  return value;
+};
+
+/** Says so when a field does not hold the number used for it. */
+const fieldProblem = (key: Key, raw: string | number, unit: ManagementRateUnit): string | null => {
+  const typed = parseAmount(raw);
+  const min = FIELDS[key].min ?? 0;
+  const max = maxOf(key, unit);
+  if (typed >= min && typed <= max) return null;
+  if (String(raw).trim() === "" && min <= 0) return null;
+  const range = max === Number.MAX_SAFE_INTEGER ? `${min} or more` : `between ${min} and ${max}`;
+  return `Enter a number ${range}. ${amountOf(key, raw, unit)} is used for now.`;
+};
+
 type State = {
   [key in Key]: string | number;
 };
@@ -143,7 +178,8 @@ const CURRENCY_LOCALE: Record<Currency, string> = {
 };
 
 const makeFormatCurrency = (currency: Currency) => (value: string): string =>
-  Number(value).toLocaleString(CURRENCY_LOCALE[currency], {
+  // + 0: a rounded-away loss is "-0", which would print as "-0 €".
+  (Number(value) + 0).toLocaleString(CURRENCY_LOCALE[currency], {
     minimumFractionDigits: 0,
     maximumFractionDigits: 0,
     style: "currency",
@@ -151,7 +187,7 @@ const makeFormatCurrency = (currency: Currency) => (value: string): string =>
   });
 
 const formatPercent = (value: string): string =>
-  Number(value).toLocaleString("en-US", {
+  (Number(value) + 0).toLocaleString("en-US", {
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
   }) + " %";
@@ -179,11 +215,34 @@ const MGMT_UNIT_VALUES = ["percent", "monthsPerYear"] as const;
 const isManagementRateUnit = (v: unknown): v is ManagementRateUnit =>
   typeof v === "string" && (MGMT_UNIT_VALUES as readonly string[]).includes(v);
 
+const isCurrency = (v: unknown): v is Currency => CURRENCIES.some((c) => c.code === v);
+
+type Deal = { state: State; currency: Currency; unit: ManagementRateUnit };
+
+const DEFAULT_DEAL: Deal = { state: defaultState, currency: "EUR", unit: "percent" };
+
+const dealFromQuery = (query: QueryRecord): Deal => ({
+  state: parseStateFromQuery(query, defaultState),
+  currency: isCurrency(query.currency) ? query.currency : "EUR",
+  unit: isManagementRateUnit(query.managementRateUnit) ? query.managementRateUnit : "percent",
+});
+
+const queryFromDeal = ({ state, currency, unit }: Deal): Record<string, string> => ({
+  ...serializeStateToQuery(state),
+  currency,
+  managementRateUnit: unit,
+});
+
 const Home: NextPage = () => {
   const router = useRouter();
   const [state, setState] = useState<State>(defaultState);
   const [currency, setCurrency] = useState<Currency>("EUR");
   const [managementRateUnit, setManagementRateUnit] = useState<ManagementRateUnit>("percent");
+  const [beforeReset, setBeforeReset] = useState<Deal | null>(null);
+  const [linkCopied, setLinkCopied] = useState(false);
+  const [exportFailed, setExportFailed] = useState(false);
+  // What this page last wrote to the address, until the router reports it back.
+  const pendingQuery = useRef<Record<string, string> | null>(null);
   const { isOpen, onOpen, onClose } = useDisclosure();
   const formatCurrency = useMemo(() => makeFormatCurrency(currency), [currency]);
   const { colorMode, setColorMode } = useColorMode();
@@ -225,25 +284,27 @@ const Home: NextPage = () => {
 
   // Sync state from URL when query params are present
   useEffect(() => {
+    const written = pendingQuery.current;
+    if (written) {
+      // The router is slower than typing: while it catches up it reports older
+      // values, which must not replace what has been typed since.
+      if (Object.keys(written).every((key) => router.query[key] === written[key])) pendingQuery.current = null;
+      return;
+    }
     if (Object.keys(router.query).length > 0) {
-      setState(parseStateFromQuery(router.query, defaultState));
-      const urlCurrency = router.query.currency as string | undefined;
-      if (urlCurrency && CURRENCIES.some((c) => c.code === urlCurrency)) {
-        setCurrency(urlCurrency as Currency);
-      }
-      const urlUnit = router.query.managementRateUnit;
-      if (isManagementRateUnit(urlUnit)) {
-        setManagementRateUnit(urlUnit);
-      }
+      const deal = dealFromQuery(router.query);
+      setState(deal.state);
+      setCurrency(deal.currency);
+      setManagementRateUnit(deal.unit);
     }
   }, [router.query]);
 
-  // On first load with no params, push defaults to URL so it's shareable
+  // On first load with no params, push the last deal (or the defaults) to URL so it's shareable
   useEffect(() => {
     if (!router.isReady) return;
     if (Object.keys(router.query).length === 0) {
       void router.replace(
-        { query: { ...serializeStateToQuery(defaultState), currency: "EUR", managementRateUnit: "percent" } },
+        { query: queryFromDeal(dealFromQuery(recallDeal())) },
         undefined,
         { shallow: true }
       );
@@ -251,73 +312,65 @@ const Home: NextPage = () => {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [router.isReady]);
 
-  const onChangeState = (key: string, value: string) => {
-    const newState = { ...state, [key]: value };
-    setState(newState);
-    const query = { ...router.query, [key]: value };
-    void router.replace({ query }, undefined, { shallow: true });
+  const deal: Deal = { state, currency, unit: managementRateUnit };
+
+  // The whole deal goes to the address each time, never a patch over
+  // router.query: that one may still miss the previous change.
+  const changeDeal = (next: Deal, navigate: "replace" | "push" = "replace") => {
+    setState(next.state);
+    setCurrency(next.currency);
+    setManagementRateUnit(next.unit);
+    setBeforeReset(null);
+    const query = queryFromDeal(next);
+    pendingQuery.current = query;
+    rememberDeal(query);
+    void router[navigate]({ query }, undefined, { shallow: true, scroll: false });
+  };
+
+  const onChangeState = (key: Key, value: string) => {
+    changeDeal({ ...deal, state: { ...state, [key]: value } });
   };
 
   const onChangeCurrency = (code: Currency) => {
-    setCurrency(code);
-    const query = { ...router.query, currency: code };
-    void router.replace({ query }, undefined, { shallow: true });
+    changeDeal({ ...deal, currency: code });
   };
 
   const onChangeManagementRateUnit = (next: ManagementRateUnit) => {
     if (next === managementRateUnit) return;
     // Convert the displayed value so the underlying economic rate stays identical:
     //   8% ⇄ 0.96 months/year, 10% ⇄ 1.2 months/year, etc.
-    const current = Number(state.managementRate);
+    const current = parseAmount(state.managementRate);
     let converted: number = current;
     if (isFinite(current) && current > 0) {
       converted = next === "monthsPerYear" ? (current * 12) / 100 : (current * 100) / 12;
       // Round to 2 decimals for readability
       converted = Math.round(converted * 100) / 100;
     }
-    const newState = { ...state, managementRate: converted };
-    setState(newState);
-    setManagementRateUnit(next);
-    const query = {
-      ...router.query,
-      managementRate: String(converted),
-      managementRateUnit: next,
-    };
-    void router.replace({ query }, undefined, { shallow: true });
+    changeDeal({ ...deal, state: { ...state, managementRate: converted }, unit: next });
   };
 
   // Convert the user-entered management rate to its monthly-percent equivalent.
   // If unit is "%", this is just the raw value. If unit is "months/year", we
   // convert: 1 month/year = 8.33%/mo. Everything downstream uses this number.
   const effectiveMgmtRatePercent = useMemo(
-    () => getEffectiveManagementRatePercent(state.managementRate, managementRateUnit),
+    () =>
+      getEffectiveManagementRatePercent(
+        amountOf("managementRate", state.managementRate, managementRateUnit),
+        managementRateUnit
+      ),
     [state.managementRate, managementRateUnit]
   );
 
   // Every indicator comes from one derivation so the page, the Excel export and
   // the MCP server cannot drift apart.
-  const metrics = useMemo(
-    () =>
-      analyzeDeal({
-        housingPrice: Number(state.housingPrice),
-        notaryFees: Number(state.notaryFees),
-        houseWorks: Number(state.houseWorks),
-        appreciationRate: Number(state.appreciationRate),
-        exitYear: Number(state.exitYear),
-        bankLoan: Number(state.bankLoan),
-        bankRate: Number(state.bankRate),
-        bankLoanPeriod: Number(state.bankLoanPeriod),
-        rent: Number(state.rent),
-        propertyTax: Number(state.propertyTax),
-        monthlyCosts: Number(state.monthlyCosts),
-        managementRate: effectiveMgmtRatePercent,
-        capexRate: Number(state.capexRate),
-        vacancyRate: Number(state.vacancyRate),
-        rentIncreaseRate: Number(state.rentIncreaseRate),
-        expenseInflationRate: Number(state.expenseInflationRate),
-      }),
-    [state, effectiveMgmtRatePercent]
-  );
+  const inputs = useMemo(() => {
+    const amounts = Object.fromEntries(
+      (Object.keys(FIELDS) as Key[]).map((key) => [key, amountOf(key, state[key], managementRateUnit)])
+    ) as Record<Key, number>;
+    return { ...amounts, managementRate: effectiveMgmtRatePercent };
+  }, [state, managementRateUnit, effectiveMgmtRatePercent]);
+
+  const metrics = useMemo(() => analyzeDeal(inputs), [inputs]);
 
   const {
     totalPrice,
@@ -328,6 +381,7 @@ const Home: NextPage = () => {
     totalMortgageCost,
     totalOperationCost,
     netMonthlyIncome,
+    netMonthlyIncomeExact,
     cashflowExact,
     cashflow,
     grossYield,
@@ -345,39 +399,71 @@ const Home: NextPage = () => {
     stressScenarios,
   } = metrics;
 
+  const breakevenYear = projections?.breakevenYear ?? null;
+
+  // A new history entry, so the Back button also returns to the deal.
   const onReset = () => {
-    setState(defaultState);
-    setCurrency("EUR");
-    setManagementRateUnit("percent");
-    void router.replace(
-      { query: { ...serializeStateToQuery(defaultState), currency: "EUR", managementRateUnit: "percent" } },
-      undefined,
-      { shallow: true }
-    );
+    changeDeal(DEFAULT_DEAL, "push");
+    setBeforeReset(deal);
   };
 
-  const onExport = () => {
+  const onCopyLink = async () => {
+    const link = `${window.location.origin}${basePath}/?${new URLSearchParams(queryFromDeal(deal)).toString()}`;
+    try {
+      await navigator.clipboard.writeText(link);
+      setLinkCopied(true);
+      setTimeout(() => setLinkCopied(false), 2500);
+    } catch {
+      window.prompt("Copy this link", link);
+    }
+  };
+
+  // The charts follow a moment later, so that 18 of them never hold up a key press.
+  const chartProps = useDeferredValue(
+    useMemo(
+      () => ({
+        housingPrice: inputs.housingPrice,
+        notaryFees: inputs.notaryFees,
+        houseWorks: inputs.houseWorks,
+        loanAmount: inputs.bankLoan,
+        grossYield: Number(grossYield),
+        netYield: Number(netYield),
+        cashOnCash: cashOnCash === "N/A" ? 0 : Number(cashOnCash),
+        bankRate: inputs.bankRate,
+        bankLoanPeriod: inputs.bankLoanPeriod,
+        monthlyMortgage: monthlyMortgageExact,
+        monthlyRent: inputs.rent,
+        monthlyCosts: inputs.monthlyCosts,
+        annualPropertyTax: inputs.propertyTax,
+        vacancyRate: inputs.vacancyRate,
+        downPayment: Number(downPayment),
+        appreciationRate: inputs.appreciationRate,
+        rentIncreaseRate: inputs.rentIncreaseRate,
+        expenseInflationRate: inputs.expenseInflationRate,
+        managementRate: inputs.managementRate,
+        capexRate: inputs.capexRate,
+        exitYear: inputs.exitYear,
+        dscr: dscr === "∞" ? Infinity : Number(dscr),
+        grm: Number(grm),
+        totalPrice: Number(totalPrice),
+        currency,
+      }),
+      [inputs, grossYield, netYield, cashOnCash, monthlyMortgageExact, downPayment, dscr, grm, totalPrice, currency]
+    )
+  );
+
+  const onExport = async () => {
+    setExportFailed(false);
+    // 160 KB compressed, only needed here.
+    const XLSX = await import("xlsx").catch(() => null);
+    if (!XLSX) {
+      setExportFailed(true);
+      return;
+    }
     const strip = (value: string): number => Number(value.replace(/[^0-9.-]+/g, ""));
 
     const sheets = buildExportSheets(
-      {
-        housingPrice: Number(state.housingPrice),
-        notaryFees: Number(state.notaryFees),
-        houseWorks: Number(state.houseWorks),
-        bankLoan: Number(state.bankLoan),
-        bankRate: Number(state.bankRate),
-        bankLoanPeriod: Number(state.bankLoanPeriod),
-        rent: Number(state.rent),
-        propertyTax: Number(state.propertyTax),
-        monthlyCosts: Number(state.monthlyCosts),
-        managementRate: effectiveMgmtRatePercent,
-        vacancyRate: Number(state.vacancyRate),
-        appreciationRate: Number(state.appreciationRate),
-        rentIncreaseRate: Number(state.rentIncreaseRate),
-        expenseInflationRate: Number(state.expenseInflationRate),
-        capexRate: Number(state.capexRate),
-        exitYear: Number(state.exitYear),
-      },
+      inputs,
       {
         totalPrice: strip(totalPrice),
         downPayment: strip(downPayment),
@@ -387,7 +473,9 @@ const Home: NextPage = () => {
         totalMortgageInterest: strip(totalMortgageInterest),
         totalOperationCost: strip(totalOperationCost),
         netMonthlyIncome: strip(netMonthlyIncome),
-        cashflow: strip(cashflow),
+        netAnnualIncome: Math.round(netMonthlyIncomeExact * 12),
+        cashflow: strip(cashflow) + 0,
+        annualCashflow: Math.round(cashflowExact * 12),
         breakEvenRent: strip(breakEvenRent),
         grossYield,
         netYield,
@@ -408,7 +496,8 @@ const Home: NextPage = () => {
     XLSX.utils.book_append_sheet(workbook, XLSX.utils.aoa_to_sheet(sheets.mortgage), "Mortgage");
     XLSX.utils.book_append_sheet(workbook, XLSX.utils.aoa_to_sheet(sheets.rental), "Rental");
     XLSX.utils.book_append_sheet(workbook, XLSX.utils.aoa_to_sheet(sheets.results), "Results");
-    XLSX.writeFile(workbook, `rental-roi-${new Date().toISOString().split("T")[0]}.xlsx`);
+    // sv-SE writes the local day as YYYY-MM-DD; toISOString would give the day in London.
+    XLSX.writeFile(workbook, `rental-roi-${new Date().toLocaleDateString("sv-SE")}.xlsx`);
   };
 
   return (
@@ -498,6 +587,7 @@ const Home: NextPage = () => {
 
       <HStack justify="space-between" align="center" mb={6}>
         <Text
+          as="h1"
           fontSize={{ base: "xl", md: "2xl", lg: "3xl" }}
           fontWeight="bold"
         >
@@ -556,13 +646,27 @@ const Home: NextPage = () => {
         <GridItem order={{ base: 2, md: 1 }}>
           <VStack spacing={4} align="stretch">
             <HStack spacing={3}>
-              <Button onClick={onReset} variant="outline" size="sm" flex={1}>
-                🔄 Reset
+              {beforeReset ? (
+                <Button onClick={() => changeDeal(beforeReset)} variant="outline" size="sm" flex={1}>
+                  ↩️ Undo reset
+                </Button>
+              ) : (
+                <Button onClick={onReset} variant="outline" size="sm" flex={1}>
+                  🔄 Reset
+                </Button>
+              )}
+              <Button onClick={onCopyLink} variant="outline" size="sm" flex={1} aria-live="polite">
+                {linkCopied ? "✅ Copied" : "🔗 Copy link"}
               </Button>
               <Button onClick={onExport} colorScheme="blue" size="sm" flex={1}>
                 📥 Export
               </Button>
             </HStack>
+            {exportFailed && (
+              <Text role="alert" fontSize="sm" color={textCashflowNegative}>
+                The Excel file could not be made. Check the connection, reload the page and try again: the address keeps your figures.
+              </Text>
+            )}
 
             {/* At-a-glance summary */}
             <Grid templateColumns="1fr 1fr" gap={3}>
@@ -582,7 +686,7 @@ const Home: NextPage = () => {
                   </Text>
                 </Box>
               </Tooltip>
-              <Tooltip label="Debt Service Coverage Ratio = net income / mortgage. ≥ 1.25 = lender minimum. < 1.0 = income doesn't cover the mortgage." fontSize="xs" placement="top" hasArrow>
+              <Tooltip label="Debt Service Coverage Ratio = net operating income (before CapEx) / mortgage. ≥ 1.25 = lender minimum. < 1.0 = income doesn't cover the mortgage." fontSize="xs" placement="top" hasArrow>
                 <Box p={3} bg={bgRecap} borderRadius="lg" borderWidth="1px" borderColor={borderInput} textAlign="center" cursor="help">
                   <Text fontSize="xs" color={textLabel} fontWeight="bold">DSCR</Text>
                   <Text fontSize="lg" fontWeight="bold" color={dscr === '∞' ? textRendementBon : Number(dscr) >= 1.25 ? textRendementBon : Number(dscr) >= 1 ? textLabel : textCashflowNegative}>
@@ -593,8 +697,8 @@ const Home: NextPage = () => {
               <Tooltip label="Year when cumulative cashflow turns positive — you've recovered your down payment from rental income." fontSize="xs" placement="top" hasArrow>
                 <Box p={3} bg={bgRecap} borderRadius="lg" borderWidth="1px" borderColor={borderInput} textAlign="center" cursor="help">
                   <Text fontSize="xs" color={textLabel} fontWeight="bold">BREAKEVEN</Text>
-                  <Text fontSize="lg" fontWeight="bold" color={projections?.breakevenYear !== null ? textCashflowPositive : textCashflowNegative}>
-                    {projections?.breakevenYear !== null ? `Y${projections?.breakevenYear}` : "N/A"}
+                  <Text fontSize="lg" fontWeight="bold" color={breakevenYear !== null ? textCashflowPositive : textCashflowNegative}>
+                    {breakevenYear !== null ? `Y${breakevenYear}` : "N/A"}
                   </Text>
                 </Box>
               </Tooltip>
@@ -677,7 +781,7 @@ const Home: NextPage = () => {
 
             {/* Financial summary */}
             <Box p={4} bg={bgRecap} borderRadius="xl" borderWidth="1px" borderColor={borderInput}>
-              <Text fontWeight="bold" mb={3} fontSize="lg" color={textTitle}>
+              <Text as="h2" fontWeight="bold" mb={3} fontSize="lg" color={textTitle}>
                 Summary 📊
               </Text>
               <VStack spacing={2} align="stretch">
@@ -764,14 +868,14 @@ const Home: NextPage = () => {
                       <FlexRow
                         label="Property value"
                         value={formatCurrency(String(projections.propertyValue))}
-                        tooltip={`Projected property value after ${projections.period} years at ${state.appreciationRate}%/yr appreciation.`}
+                        tooltip={`Projected property value after ${projections.period} years at ${inputs.appreciationRate}%/yr appreciation.`}
                       />
                     )}
                     {projections.hasRentIncrease && (
                       <FlexRow
                         label="Monthly rent"
                         value={formatCurrency(String(projections.rentAtEnd))}
-                        tooltip={`Projected monthly rent after ${projections.period} years at ${state.rentIncreaseRate}%/yr increase.`}
+                        tooltip={`Projected monthly rent after ${projections.period} years at ${inputs.rentIncreaseRate}%/yr increase.`}
                       />
                     )}
                     <FlexRow
@@ -803,8 +907,8 @@ const Home: NextPage = () => {
 
                 {exitScenario && (
                   <>
-                    <SectionLabel label={`Exit scenario (year ${state.exitYear})`} />
-                    <FlexRow label="Sale price" value={formatCurrency(String(exitScenario.salePrice))} tooltip={`Estimated sale price at year ${state.exitYear} based on ${state.appreciationRate}%/yr appreciation.`} />
+                    <SectionLabel label={`Exit scenario (year ${inputs.exitYear})`} />
+                    <FlexRow label="Sale price" value={formatCurrency(String(exitScenario.salePrice))} tooltip={`Estimated sale price at year ${inputs.exitYear} based on ${inputs.appreciationRate}%/yr appreciation.`} />
                     <FlexRow label="Capital gain" value={formatCurrency(String(exitScenario.capitalGain))} color={exitScenario.capitalGain >= 0 ? textCashflowPositive : textCashflowNegative} tooltip="Sale price minus original purchase price and renovation." />
                     <FlexRow label="Remaining balance" value={formatCurrency(String(exitScenario.remainingBalance))} tooltip="Outstanding loan balance at the exit year." />
                     <FlexRow
@@ -856,6 +960,15 @@ const Home: NextPage = () => {
                     </Box>
                   </>
                 )}
+
+                <Box as="details" fontSize="xs" color={textLabel} pt={2}>
+                  <Box as="summary" cursor="pointer" py={1}>
+                    Before tax, loan insurance and selling costs: what these figures leave out
+                  </Box>
+                  <Box as="ul" pl={4} mt={1}>
+                    {MODEL_CAVEATS.map((caveat) => <li key={caveat}>{caveat}</li>)}
+                  </Box>
+                </Box>
               </VStack>
             </Box>
           </VStack>
@@ -874,6 +987,7 @@ const Home: NextPage = () => {
                 borderColor={borderInput}
               >
                 <Text
+                  as="h2"
                   fontSize="xl"
                   fontWeight="bold"
                   mb={4}
@@ -885,16 +999,16 @@ const Home: NextPage = () => {
                   {section.title}
                 </Text>
                 <VStack spacing={4}>
-                  {section.fields.map(({ key, name, step, placeholder, min, max, tooltip }) => {
+                  {section.fields.map(({ key, name, step, placeholder, min, tooltip }) => {
                     const isMgmt = key === "managementRate";
                     const displayName = isMgmt && managementRateUnit === "monthsPerYear"
                       ? "Management fees (months/year)"
                       : name;
                     const displayPlaceholder = isMgmt && managementRateUnit === "monthsPerYear" ? "e.g. 1" : placeholder;
                     const displayStep = isMgmt && managementRateUnit === "monthsPerYear" ? 0.1 : step;
-                    const displayMax = isMgmt && managementRateUnit === "monthsPerYear" ? 12 : max;
+                    const problem = fieldProblem(key, state[key], managementRateUnit);
                     return (
-                    <FormControl key={key}>
+                    <FormControl key={key} isInvalid={problem !== null}>
                       <FormLabel fontSize="sm" color={textLabel} mb={1}>
                         <HStack spacing={1} display="inline-flex">
                           <Text as="span">{displayName}</Text>
@@ -907,14 +1021,20 @@ const Home: NextPage = () => {
                       </FormLabel>
                       <HStack spacing={2} align="stretch">
                         <Input
-                          type="number"
+                          // Not type="number": it drops the comma of "3,5" and leaves 35.
+                          // The decimal keypad of a phone has no minus sign.
+                          type="text"
+                          inputMode={(min ?? 0) < 0 ? "text" : "decimal"}
+                          autoComplete="off"
                           value={state[key]}
                           onChange={(e) => onChangeState(key, e.target.value)}
-                          onWheel={(e) => (e.target as HTMLInputElement).blur()}
+                          onKeyDown={(e) => {
+                            if (e.key !== "ArrowUp" && e.key !== "ArrowDown") return;
+                            e.preventDefault();
+                            const moved = amountOf(key, state[key], managementRateUnit) + (e.key === "ArrowUp" ? displayStep : -displayStep);
+                            onChangeState(key, String(Number(boundedAmount(moved, min ?? 0, maxOf(key, managementRateUnit)).toFixed(2))));
+                          }}
                           placeholder={displayPlaceholder}
-                          min={min ?? 0}
-                          max={displayMax}
-                          step={displayStep}
                           size="md"
                           borderRadius="md"
                           bg={inputBg}
@@ -949,6 +1069,7 @@ const Home: NextPage = () => {
                           </Menu>
                         )}
                       </HStack>
+                      <FormErrorMessage>{problem}</FormErrorMessage>
                     </FormControl>
                     );
                   })}
@@ -959,33 +1080,7 @@ const Home: NextPage = () => {
         </GridItem>
       </Grid>
 
-      <Charts
-        housingPrice={Number(state.housingPrice)}
-        notaryFees={Number(state.notaryFees)}
-        houseWorks={Number(state.houseWorks)}
-        loanAmount={Number(state.bankLoan)}
-        grossYield={Number(grossYield)}
-        netYield={Number(netYield)}
-        cashOnCash={cashOnCash === 'N/A' ? 0 : Number(cashOnCash)}
-        bankRate={Number(state.bankRate)}
-        bankLoanPeriod={Number(state.bankLoanPeriod)}
-        monthlyMortgage={monthlyMortgageExact}
-        monthlyRent={Number(state.rent)}
-        monthlyCosts={Number(state.monthlyCosts)}
-        annualPropertyTax={Number(state.propertyTax)}
-        vacancyRate={Number(state.vacancyRate)}
-        downPayment={Number(downPayment)}
-        appreciationRate={Number(state.appreciationRate)}
-        rentIncreaseRate={Number(state.rentIncreaseRate)}
-        expenseInflationRate={Number(state.expenseInflationRate)}
-        managementRate={effectiveMgmtRatePercent}
-        capexRate={Number(state.capexRate)}
-        exitYear={Number(state.exitYear)}
-        dscr={dscr === '∞' ? Infinity : Number(dscr)}
-        grm={Number(grm)}
-        totalPrice={Number(totalPrice)}
-        currency={currency}
-      />
+      <Charts {...chartProps} />
     </Box>
   );
 };
@@ -1172,7 +1267,7 @@ const formulas = [
   },
   {
     title: "Interest Rate Sensitivity",
-    formula: "For each rate variation (-2% to +2%):\nMonthly payment = P x [t(1+t)^n] / [(1+t)^n - 1]\nCashflow = Net income - Monthly payment\nDSCR = Net income / Monthly payment",
+    formula: "For each rate variation (-2% to +2%):\nMonthly payment = P x [t(1+t)^n] / [(1+t)^n - 1]\nCashflow = Net income - Monthly payment\nDSCR = Monthly NOI / Monthly payment",
     note: "Shows how sensitive your deal is to interest rate changes. Critical for variable-rate loans and refinancing decisions.",
   },
   {
@@ -1187,12 +1282,12 @@ const formulas = [
   },
   {
     title: "Stress Test Scenarios",
-    formula: "Optimistic: Vacancy x 0.5, Rent increase + 1%\nBase: Your inputs as-is\nPessimistic: Vacancy x 2, Rent increase = 0%, Expense inflation + 1%",
+    formula: "Optimistic: Vacancy x 0.5, Rent increase + 1%\nBase: Your inputs as-is\nPessimistic: Vacancy x 2, Rent increase = 0% (or yours if it is negative), Expense inflation + 1%",
     note: "Automatically generated scenarios to stress-test the deal. Shows the range of possible outcomes.",
   },
   {
     title: "Deal Profile (Radar Chart)",
-    formula: "Each metric scored 0-100:\nDSCR: <1.0 → 10, 1.0-1.24 → 40, 1.25-1.49 → 70, ≥1.5 → 100\nCash-on-Cash: <0 → 10, 0-4 → 40, 4-8 → 70, ≥8 → 100\nNet Yield: <3 → 10, 3-5 → 40, 5-7 → 70, ≥7 → 100\nGRM (inverted): >20 → 10, 15-20 → 40, 10-15 → 70, <10 → 100",
+    formula: "Each metric scored 0-100:\nPoints reached, with a straight line in between:\nDSCR: ≤0.8 → 10, 1.0 → 40, 1.25 → 70, ≥1.5 → 100\nCash-on-Cash: ≤0% → 10, 4% → 40, 8% → 70, ≥12% → 100\nNet Yield: ≤1% → 10, 3% → 40, 5% → 70, ≥7% → 100\nGRM (inverted): ≥25 → 10, 20 → 40, 15 → 70, ≤10 → 100",
     note: "Visual profile showing strengths and weaknesses across 4 key metrics. Higher scores = better.",
   },
   {

@@ -1,0 +1,145 @@
+/**
+ * What a person typed must survive: a router slower than the keyboard, a decimal
+ * comma, a reset, a closed page, a damaged link.
+ */
+import { act, render, screen, waitFor } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { useSyncExternalStore } from "react";
+import { ChakraProvider } from "@chakra-ui/react";
+
+import Home from "../pages/index";
+import { analyzeDeal, DEAL_DEFAULTS } from "../utils/deal";
+
+const mockChartsRender = jest.fn();
+jest.mock("next/dynamic", () => () => {
+  const ChartsStub = (props: Record<string, unknown>) => {
+    mockChartsRender(props);
+    return null;
+  };
+  ChartsStub.displayName = "ChartsStub";
+  return ChartsStub;
+});
+
+// A router that, like the real one, reports a new address some time after it was asked for.
+type Query = Record<string, string>;
+let query: Query = {};
+let asked: Query[] = [];
+const listeners = new Set<() => void>();
+const report = (next: Query) => act(() => { query = next; listeners.forEach((l) => l()); });
+const reportAll = () => { while (asked.length) report(asked.shift() as Query); };
+const navigate = jest.fn((url: { query: Query }) => { asked.push(url.query); return Promise.resolve(true); });
+jest.mock("next/router", () => ({
+  useRouter: () => ({
+    query: useMockQuery(), isReady: true, basePath: "", replace: navigate, push: navigate,
+  }),
+}));
+function useMockQuery() {
+  return useSyncExternalStore((l) => { listeners.add(l); return () => listeners.delete(l); }, () => query, () => query);
+}
+
+const open = (address: Query = {}) => {
+  query = address;
+  asked = [];
+  const page = render(<ChakraProvider><Home /></ChakraProvider>);
+  reportAll();
+  return page;
+};
+const field = (name: RegExp) => screen.getByLabelText(name) as HTMLInputElement;
+const type = async (input: HTMLInputElement, text: string) => {
+  const user = userEvent.setup();
+  await user.clear(input);
+  await user.type(input, text);
+};
+const charts = () => mockChartsRender.mock.calls.at(-1)?.[0] as Record<string, unknown>;
+
+beforeEach(() => {
+  localStorage.clear();
+  mockChartsRender.mockClear();
+});
+
+it("keeps every key typed while the router is still reporting the first ones", async () => {
+  open();
+  await type(field(/^Purchase price/), "345678");
+  report(asked.shift() as Query);
+  report(asked.shift() as Query);
+  expect(field(/^Purchase price/).value).toBe("345678");
+  reportAll();
+  expect(field(/^Purchase price/).value).toBe("345678");
+});
+
+it("keeps a first field when a second one changes before the address does", async () => {
+  open();
+  await type(field(/^Purchase price/), "200000");
+  await type(field(/^Monthly rent/), "1100");
+  reportAll();
+  expect(query).toMatchObject({ housingPrice: "200000", rent: "1100" });
+  expect(field(/^Purchase price/).value).toBe("200000");
+});
+
+it("reads a decimal comma", async () => {
+  open();
+  await type(field(/^Interest rate/), "3,7");
+  expect(field(/^Interest rate/).value).toBe("3,7");
+  await waitFor(() => expect(charts().bankRate).toBe(3.7));
+});
+
+it("gives the deal back after a reset", async () => {
+  const user = userEvent.setup();
+  open({ housingPrice: "345678", rent: "1500", currency: "USD" });
+  await user.click(screen.getByRole("button", { name: /Reset/ }));
+  reportAll();
+  expect(field(/^Purchase price/).value).toBe("150000");
+  await user.click(screen.getByRole("button", { name: /Undo reset/ }));
+  reportAll();
+  expect(query).toMatchObject({ housingPrice: "345678", rent: "1500", currency: "USD" });
+  expect(field(/^Purchase price/).value).toBe("345678");
+});
+
+it("opens the last deal when the address holds none, and leaves a link alone", async () => {
+  const first = open();
+  await type(field(/^Purchase price/), "345678");
+  first.unmount();
+
+  const second = open();
+  expect(field(/^Purchase price/).value).toBe("345678");
+  second.unmount();
+
+  open({ housingPrice: "111000" });
+  expect(field(/^Purchase price/).value).toBe("111000");
+});
+
+it("shows no NaN for a damaged link", () => {
+  open({ housingPrice: "abc", rent: "<img src=x>" });
+  expect(document.body.textContent).not.toContain("NaN");
+  expect(field(/^Purchase price/).value).toBe("150000");
+});
+
+it("holds a year typed as a date within the field's bounds, and says so", () => {
+  open({ exitYear: "2040" });
+  expect(screen.getByText("Enter a number between 1 and 50. 50 is used for now.")).toBeInTheDocument();
+  expect(screen.getByText("Exit scenario (year 50)")).toBeInTheDocument();
+  const { exitScenario } = analyzeDeal({ ...DEAL_DEFAULTS, exitYear: 50 });
+  const digits = (text: string | null) => (text ?? "").replace(/\D/g, "");
+  const sale = screen.getByText("Sale price").parentElement?.parentElement;
+  expect(digits(sale?.textContent ?? "")).toContain(String(exitScenario?.salePrice));
+});
+
+it("never prints an undefined break-even year", () => {
+  open({ bankLoan: "0", bankLoanPeriod: "0" });
+  expect(document.body.textContent).not.toContain("undefined");
+});
+
+it("prints a rounded-away loss as 0, not -0", () => {
+  // Rent 1,000 against a payment of 1,000.3: the month loses 30 cents.
+  open({
+    housingPrice: "12003.6", notaryFees: "0", bankLoan: "12003.6", bankRate: "0", bankLoanPeriod: "1", rent: "1000",
+    propertyTax: "0", monthlyCosts: "0", vacancyRate: "0", capexRate: "0",
+  });
+  expect(screen.getByText("Monthly cashflow", { selector: "p" }).parentElement?.parentElement?.textContent).toMatch(/cashflow0/);
+});
+
+it("says next to the results what they leave out", () => {
+  open();
+  expect(screen.getByText(/no rental income tax/)).toBeInTheDocument();
+  expect(screen.getByText(/No selling costs/)).toBeInTheDocument();
+});

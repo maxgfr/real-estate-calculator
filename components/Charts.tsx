@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { memo, useMemo } from "react";
 import { Box, Grid, GridItem, HStack, Text, Tooltip, useColorModeValue } from "@chakra-ui/react";
 import {
   PieChart,
@@ -25,6 +25,7 @@ import {
   PolarRadiusAxis,
 } from "recharts";
 import { computeExitScenario, computeStressScenarios, computeDealProfileScores } from "../utils";
+import { projectionHorizon } from "../utils/model";
 import {
   computeAmortization,
   computeAnnualCashflow,
@@ -107,7 +108,8 @@ function makeFormatCurrencyShort(sym: string) {
 function makeFormatCurrencyFull(currency: Currency) {
   const locale = CURRENCY_LOCALE[currency];
   return (value: number): string =>
-    value.toLocaleString(locale, {
+    // + 0: a rounded-away loss is -0, which would print as "-0".
+    (value + 0).toLocaleString(locale, {
       style: "currency",
       currency,
       maximumFractionDigits: 0,
@@ -159,7 +161,7 @@ function DonutCenterLabel({ text, color }: { text: string; color: string }) {
 
 // --- Main component ---
 
-export default function Charts(props: ChartsProps) {
+function Charts(props: ChartsProps) {
   const {
     housingPrice,
     notaryFees,
@@ -443,7 +445,9 @@ export default function Charts(props: ChartsProps) {
   );
 
   const xAxisInterval = bankLoanPeriod > 20 ? 4 : bankLoanPeriod > 10 ? 1 : 0;
-  const horizon = Math.min(bankLoanPeriod + 10, 40);
+  // The axis holds whole years: a term of 12.5 years ends during year 13.
+  const loanEndYear = Math.ceil(bankLoanPeriod);
+  const horizon = projectionHorizon(bankLoanPeriod);
   const xAxisIntervalLong = horizon > 25 ? 4 : horizon > 15 ? 2 : 0;
 
   const PROFIT_COLORS = ["#4299E1", "#48BB78", "#ED8936"];
@@ -451,7 +455,7 @@ export default function Charts(props: ChartsProps) {
   return (
     <Box mt={6}>
       {/* ====== OVERVIEW ====== */}
-      <Text fontSize="lg" fontWeight="bold" mb={3} color={titleColor}>
+      <Text as="h2" fontSize="lg" fontWeight="bold" mb={3} color={titleColor}>
         Overview
       </Text>
       <Grid templateColumns={{ base: "1fr", md: "1fr 1fr" }} gap={4}>
@@ -616,7 +620,7 @@ export default function Charts(props: ChartsProps) {
       </Grid>
 
       {/* ====== MORTGAGE ====== */}
-      <Text fontSize="lg" fontWeight="bold" mb={3} mt={8} color={titleColor}>
+      <Text as="h2" fontSize="lg" fontWeight="bold" mb={3} mt={8} color={titleColor}>
         Mortgage
       </Text>
       <Grid templateColumns={{ base: "1fr", md: "1fr 1fr" }} gap={4}>
@@ -663,7 +667,7 @@ export default function Charts(props: ChartsProps) {
       </Grid>
 
       {/* ====== INVESTMENT ====== */}
-      <Text fontSize="lg" fontWeight="bold" mb={3} mt={8} color={titleColor}>
+      <Text as="h2" fontSize="lg" fontWeight="bold" mb={3} mt={8} color={titleColor}>
         Investment
       </Text>
       <Grid templateColumns={{ base: "1fr", md: "1fr 1fr" }} gap={4}>
@@ -700,7 +704,7 @@ export default function Charts(props: ChartsProps) {
                   <XAxis dataKey="year" tick={{ fill: textColor, fontSize: 11 }} interval={xAxisIntervalLong} />
                   <YAxis tick={{ fill: textColor, fontSize: 11 }} tickFormatter={(v) => formatCurrencyShort(Number(v))} />
                   <RechartsTooltip formatter={(value) => formatCurrencyFull(Number(value))} contentStyle={tooltipStyle} />
-                  <ReferenceLine x={bankLoanPeriod} stroke="#ED8936" strokeDasharray="3 3" label={{ value: "Loan end", fill: "#ED8936", fontSize: 10, position: "top" }} />
+                  <ReferenceLine x={loanEndYear} stroke="#ED8936" strokeDasharray="3 3" label={{ value: "Loan end", fill: "#ED8936", fontSize: 10, position: "top" }} />
                   <Area type="monotone" dataKey="income" name="Rental income" stroke="#48BB78" fill="#48BB78" fillOpacity={0.2} strokeWidth={2} />
                   <Area type="monotone" dataKey="totalExpenses" name="Total expenses" stroke="#FC8181" fill="#FC8181" fillOpacity={0.2} strokeWidth={2} />
                   <Legend wrapperStyle={{ fontSize: "11px", color: textColor }} />
@@ -763,7 +767,7 @@ export default function Charts(props: ChartsProps) {
                   <YAxis tick={{ fill: textColor, fontSize: 12 }} tickFormatter={(v) => formatCurrencyShort(Number(v))} />
                   <RechartsTooltip formatter={(value) => formatCurrencyFull(Number(value))} contentStyle={tooltipStyle} />
                   <ReferenceLine y={0} stroke={textColor} strokeDasharray="3 3" label={{ value: "Break-even", fill: textColor, fontSize: 11 }} />
-                  <ReferenceLine x={bankLoanPeriod} stroke="#ED8936" strokeDasharray="3 3" label={{ value: "Loan end", fill: "#ED8936", fontSize: 10, position: "top" }} />
+                  <ReferenceLine x={loanEndYear} stroke="#ED8936" strokeDasharray="3 3" label={{ value: "Loan end", fill: "#ED8936", fontSize: 10, position: "top" }} />
                   {breakevenYear !== null && (
                     <ReferenceLine x={breakevenYear} stroke="#9F7AEA" strokeDasharray="5 3" strokeWidth={2} label={{ value: `Breakeven Y${breakevenYear}`, fill: "#9F7AEA", fontSize: 10, position: "insideBottomRight" }} />
                   )}
@@ -785,7 +789,7 @@ export default function Charts(props: ChartsProps) {
                   <YAxis tick={{ fill: textColor, fontSize: 12 }} tickFormatter={(v) => formatCurrencyShort(Number(v))} />
                   <RechartsTooltip formatter={(value) => formatCurrencyFull(Number(value))} contentStyle={tooltipStyle} />
                   <ReferenceLine y={0} stroke={textColor} strokeDasharray="3 3" />
-                  <ReferenceLine x={bankLoanPeriod} stroke="#ED8936" strokeDasharray="3 3" label={{ value: "Loan end", fill: "#ED8936", fontSize: 10, position: "top" }} />
+                  <ReferenceLine x={loanEndYear} stroke="#ED8936" strokeDasharray="3 3" label={{ value: "Loan end", fill: "#ED8936", fontSize: 10, position: "top" }} />
                   <Line type="monotone" dataKey="cumulativeCashflow" name="Cumulative cashflow" stroke="#4299E1" strokeWidth={2} dot={{ r: 2, fill: "#4299E1" }} />
                   <Line type="monotone" dataKey="equity" name="Equity" stroke="#48BB78" strokeWidth={2} dot={{ r: 2, fill: "#48BB78" }} />
                   <Line type="monotone" dataKey="totalReturn" name="Total return" stroke="#9F7AEA" strokeWidth={3} dot={{ r: 3, fill: "#9F7AEA" }} />
@@ -801,7 +805,7 @@ export default function Charts(props: ChartsProps) {
       {/* ====== EXIT & SCENARIOS ====== */}
       {(profitCompositionData.length > 0 || roiByExitYearData.length > 0) && (
         <>
-          <Text fontSize="lg" fontWeight="bold" mb={3} mt={8} color={titleColor}>
+          <Text as="h2" fontSize="lg" fontWeight="bold" mb={3} mt={8} color={titleColor}>
             Exit Scenario (Year {exitYear})
           </Text>
           <Grid templateColumns={{ base: "1fr", md: "1fr 1fr" }} gap={4}>
@@ -849,7 +853,7 @@ export default function Charts(props: ChartsProps) {
       {/* ====== STRESS TEST ====== */}
       {stressChartData.length > 0 && (
         <>
-          <Text fontSize="lg" fontWeight="bold" mb={3} mt={8} color={titleColor}>
+          <Text as="h2" fontSize="lg" fontWeight="bold" mb={3} mt={8} color={titleColor}>
             Stress Test
           </Text>
           <Grid templateColumns={{ base: "1fr", md: "1fr 1fr" }} gap={4}>
@@ -878,3 +882,5 @@ export default function Charts(props: ChartsProps) {
     </Box>
   );
 }
+
+export default memo(Charts);

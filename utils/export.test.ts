@@ -42,7 +42,9 @@ const metrics: ExportMetrics = {
   totalMortgageInterest: 60300,
   totalOperationCost: 222300,
   netMonthlyIncome: 625,
+  netAnnualIncome: 7496,
   cashflow: 24,
+  annualCashflow: 287,
   breakEvenRent: 878,
   grossYield: '6.67',
   netYield: '4.63',
@@ -329,5 +331,13 @@ describe('Export label completeness (UI ↔ Export contract)', () => {
       'CapEx reserve',
     ];
     expect(actual.sort()).toEqual([...allExpected].sort());
+  });
+});
+
+describe('annual figures', () => {
+  it('are the exact ones, not twelve times a rounded month', () => {
+    const { results, rental } = buildExportSheets(inputs, metrics, projections, exitScenario, []);
+    expect(results.find((r) => r[0] === 'Annual cashflow')?.[1]).toBe(287);
+    expect(rental.find((r) => r[0] === 'Net monthly income')?.[2]).toBe(7496);
   });
 });

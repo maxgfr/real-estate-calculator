@@ -1,4 +1,6 @@
-import { parseStateFromQuery, serializeStateToQuery } from "./state";
+import {
+  boundedAmount, LAST_DEAL_KEY, parseAmount, parseStateFromQuery, recallDeal, rememberDeal, serializeStateToQuery,
+} from "./state";
 
 // Mirror the page-level default state. Kept here as a fixture so that if the
 // page adds/removes a key, this test will break only if the *contract* changes.
@@ -143,5 +145,40 @@ describe("managementRateUnit URL round-trip", () => {
     expect(valid).not.toContain("invalid");
     expect(valid).not.toContain("months");
     expect(valid).not.toContain("");
+  });
+});
+
+describe("numbers as people write them", () => {
+  it.each([
+    ["3,5", 3.5], ["3.5", 3.5], ["-1,5", -1.5], ["150 000", 150000], ["150\u202f000", 150000], ["150,000", 150000],
+    ["1,250,000.5", 1250000.5], ["1.250.000,5", 1250000.5], ["150'000", 150000], ["3,", 3], ["", 0],
+  ])("reads %s", (typed, value) => {
+    expect(parseAmount(typed)).toBe(value);
+  });
+
+  it("does not make a number out of text", () => {
+    expect(parseAmount("abc")).toBeNaN();
+    expect(boundedAmount("abc", 0, 10)).toBe(0);
+    expect(boundedAmount("1e9", 1, 50)).toBe(50);
+  });
+
+  it("falls back to the default when a link holds text where a number belongs", () => {
+    const query = { rent: "<img src=x>", bankRate: "Infinity", exitYear: "12" };
+    expect(parseStateFromQuery(query, defaultState)).toEqual({ ...defaultState, exitYear: "12" });
+  });
+});
+
+describe("the last deal", () => {
+  beforeEach(() => localStorage.clear());
+
+  it("comes back, under a key that carries the site's name", () => {
+    rememberDeal({ rent: "1200" });
+    expect(Object.keys(localStorage)).toEqual(["real-estate-calculator:last-deal"]);
+    expect(recallDeal()).toEqual({ rent: "1200" });
+  });
+
+  it.each(["{broken", "null", "3"])("ignores a damaged copy: %s", (saved) => {
+    localStorage.setItem(LAST_DEAL_KEY, saved);
+    expect(recallDeal()).toEqual({});
   });
 });

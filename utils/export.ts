@@ -38,7 +38,10 @@ export type ExportMetrics = {
   totalMortgageInterest: number;
   totalOperationCost: number;
   netMonthlyIncome: number;
+  /** From the exact monthly figure: 12 times the rounded one is not what the page shows. */
+  netAnnualIncome: number;
   cashflow: number;
+  annualCashflow: number;
   breakEvenRent: number;
   grossYield: string;
   netYield: string;
@@ -189,7 +192,7 @@ export function buildExportSheets(
     ["Property tax", inputs.propertyTax / 12, inputs.propertyTax],
     ["Expense inflation rate", `${inputs.expenseInflationRate} %`, "Annual"],
     ["CapEx reserve (% of gross rent)", `${inputs.capexRate} %`, ""],
-    ["Net monthly income", metrics.netMonthlyIncome, metrics.netMonthlyIncome * 12],
+    ["Net monthly income", metrics.netMonthlyIncome, metrics.netAnnualIncome],
   ];
 
   const results: SheetData = [
@@ -200,7 +203,7 @@ export function buildExportSheets(
     ["Monthly mortgage payment", metrics.monthlyMortgagePayment, ""],
     ["Net monthly income (all-in)", metrics.netMonthlyIncome, "After all expenses"],
     ["Monthly cashflow", metrics.cashflow, "Net income - Mortgage"],
-    ["Annual cashflow", metrics.cashflow * 12, ""],
+    ["Annual cashflow", metrics.annualCashflow, ""],
     ["Break-even rent", metrics.breakEvenRent, "Min rent for zero cashflow"],
     ["Gross yield", parseFloat(metrics.grossYield) / 100, "Format: decimal"],
     ["Net yield", parseFloat(metrics.netYield) / 100, "Format: decimal"],
