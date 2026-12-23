@@ -1,11 +1,10 @@
 import type { ExitScenarioResult, StressScenarioResult } from "./index";
 
-// Round a number to at most 2 decimals, stripping trailing zeros for display.
-// Used for percentage fields in the Excel export where the value may come from
-// a unit conversion (e.g., 1 month/year → 8.333333%/mo).
+// A percentage as it was entered, up to 6 decimals. Beyond that it comes from a
+// unit conversion (e.g., 1 month/year → 8.333333…%/mo) and is cut to 2 decimals.
 function roundForDisplay(n: number): number {
   if (!isFinite(n)) return 0;
-  return Math.round(n * 100) / 100;
+  return Number(n.toFixed(6)) === Number(n.toFixed(8)) ? Number(n.toFixed(6)) : Math.round(n * 100) / 100;
 }
 
 /** "N/A" stays as it is; everything else is written as a decimal, or with its percent sign. */
@@ -179,7 +178,7 @@ export function buildExportSheets(
   const mortgage: SheetData = [
     ["Item", "Amount", "Note"],
     ["Loan amount", inputs.bankLoan, ""],
-    ["Interest rate", `${inputs.bankRate.toFixed(2)} %`, "Annual"],
+    ["Interest rate", `${roundForDisplay(inputs.bankRate)} %`, "Annual"],
     ["Duration", inputs.bankLoanPeriod, "Years"],
     ["Monthly payment", metrics.monthlyMortgagePayment, ""],
     ["Total credit cost", metrics.totalMortgageCost, ""],

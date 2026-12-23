@@ -280,6 +280,14 @@ describe('buildExportSheets', () => {
       expect(results.find(r => r[0] === 'Break-even rent')?.[1]).toBe('N/A');
     });
 
+    it('writes the rates as they were entered', () => {
+      const i = { ...inputs, bankRate: 3.875, managementRate: 7.125 };
+      const s = buildExportSheets(i, metrics, projections, exitScenario, []);
+      expect(s.mortgage.find(r => r[0] === 'Interest rate')?.[1]).toBe('3.875 %');
+      expect(s.rental.find(r => r[0] === 'Management fees (% of rent)')?.[1]).toBe('7.125 %');
+      expect(s.results.find(r => r[0] === 'Management fees')?.[1]).toBe('7.125 %');
+    });
+
     it('should round management rate to 2 decimals (handles months/year unit conversion)', () => {
       // When the user picks 'months/year' unit, the page computes
       // effectiveMgmtRatePercent = 1 × 100 / 12 = 8.333333... which would
