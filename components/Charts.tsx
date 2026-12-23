@@ -474,7 +474,7 @@ function Charts(props: ChartsProps) {
                       <Cell key={i} fill={PIE_COLORS[i % PIE_COLORS.length]} />
                     ))}
                   </Pie>
-                  <RechartsTooltip formatter={(value) => formatCurrencyFull(Number(value))} contentStyle={tooltipStyle} />
+                  <RechartsTooltip formatter={(value) => formatCurrencyFull(Number(value))} contentStyle={tooltipStyle} itemStyle={{ color: textColor }} />
                   <Legend wrapperStyle={{ fontSize: "12px", color: textColor }} />
                   <DonutCenterLabel text={formatCurrencyFull(investmentData.reduce((s, d) => s + d.value, 0))} color={textColor} />
                 </PieChart>
@@ -494,7 +494,7 @@ function Charts(props: ChartsProps) {
                       <Cell key={i} fill={EXPENSE_COLORS[i % EXPENSE_COLORS.length]} />
                     ))}
                   </Pie>
-                  <RechartsTooltip formatter={(value) => `${formatCurrencyFull(Number(value))}/mo`} contentStyle={tooltipStyle} />
+                  <RechartsTooltip formatter={(value) => `${formatCurrencyFull(Number(value))}/mo`} contentStyle={tooltipStyle} itemStyle={{ color: textColor }} />
                   <Legend wrapperStyle={{ fontSize: "12px", color: textColor }} />
                   <DonutCenterLabel text={`${formatCurrencyFull(expenseData.reduce((s, d) => s + d.value, 0))}/mo`} color={textColor} />
                 </PieChart>
@@ -511,7 +511,7 @@ function Charts(props: ChartsProps) {
                 <BarChart data={waterfallData} margin={{ left: 5, right: 10 }}>
                   <CartesianGrid strokeDasharray="3 3" stroke={gridStroke} />
                   <XAxis dataKey="name" tick={{ fill: textColor, fontSize: 10 }} interval={0} angle={-30} textAnchor="end" height={50} />
-                  <YAxis tick={{ fill: textColor, fontSize: 12 }} tickFormatter={(v) => formatCurrencyShort(Number(v))} />
+                  <YAxis tick={{ fill: textColor, fontSize: 12 }} tickFormatter={(v) => formatCurrencyShort(Number(v))} width="auto" />
                   <RechartsTooltip
                     formatter={(_value: unknown, _name: unknown, props: unknown) => formatCurrencyFull(((props as { payload: { rawValue: number } }).payload).rawValue)}
                     contentStyle={tooltipStyle}
@@ -537,7 +537,7 @@ function Charts(props: ChartsProps) {
                 <CartesianGrid strokeDasharray="3 3" stroke={gridStroke} />
                 <XAxis type="number" tick={{ fill: textColor, fontSize: 12 }} tickFormatter={(v) => `${v}%`} />
                 <YAxis type="category" dataKey="name" tick={{ fill: textColor, fontSize: 12 }} width={95} />
-                <RechartsTooltip formatter={(value) => `${Number(value).toFixed(2)}%`} contentStyle={tooltipStyle} />
+                <RechartsTooltip formatter={(value) => `${Number(value).toFixed(2)}%`} contentStyle={tooltipStyle} itemStyle={{ color: textColor }} />
                 <ReferenceLine x={0} stroke={textColor} strokeDasharray="3 3" />
                 <Bar dataKey="value" radius={[0, 4, 4, 0]}>
                   {yieldData.map((entry, i) => (
@@ -557,7 +557,7 @@ function Charts(props: ChartsProps) {
                 <LineChart data={rentSensitivityData} margin={{ left: 5, right: 5 }}>
                   <CartesianGrid strokeDasharray="3 3" stroke={gridStroke} />
                   <XAxis dataKey="label" tick={{ fill: textColor, fontSize: 11 }} />
-                  <YAxis yAxisId="cashflow" tick={{ fill: textColor, fontSize: 11 }} tickFormatter={(v) => formatCurrencyShort(Number(v))} />
+                  <YAxis yAxisId="cashflow" tick={{ fill: textColor, fontSize: 11 }} tickFormatter={(v) => formatCurrencyShort(Number(v))} width="auto" />
                   <YAxis yAxisId="yield" orientation="right" tick={{ fill: textColor, fontSize: 11 }} tickFormatter={(v) => `${v}%`} />
                   <RechartsTooltip
                     formatter={(value, name) =>
@@ -586,7 +586,7 @@ function Charts(props: ChartsProps) {
                 <ComposedChart data={rateSensitivityData} margin={{ left: 5, right: 20 }}>
                   <CartesianGrid strokeDasharray="3 3" stroke={gridStroke} />
                   <XAxis dataKey="label" tick={{ fill: textColor, fontSize: 11 }} />
-                  <YAxis yAxisId="cashflow" tick={{ fill: textColor, fontSize: 12 }} tickFormatter={(v) => formatCurrencyShort(Number(v))} />
+                  <YAxis yAxisId="cashflow" tick={{ fill: textColor, fontSize: 12 }} tickFormatter={(v) => formatCurrencyShort(Number(v))} width="auto" />
                   <YAxis yAxisId="dscr" orientation="right" tick={{ fill: textColor, fontSize: 12 }} tickFormatter={(v) => `${v}`} />
                   <RechartsTooltip contentStyle={tooltipStyle} formatter={(value: unknown, name: unknown) => String(name) === "DSCR" ? Number(value).toFixed(2) : formatCurrencyFull(Number(value))} />
                   <ReferenceLine yAxisId="cashflow" y={0} stroke={textColor} strokeDasharray="3 3" />
@@ -636,7 +636,7 @@ function Charts(props: ChartsProps) {
                 <BarChart data={annualBreakdownData} margin={{ left: 5, right: 10 }}>
                   <CartesianGrid strokeDasharray="3 3" stroke={gridStroke} />
                   <XAxis dataKey="year" tick={{ fill: textColor, fontSize: 11 }} interval={xAxisInterval} />
-                  <YAxis tick={{ fill: textColor, fontSize: 11 }} tickFormatter={(v) => formatCurrencyShort(Number(v))} />
+                  <YAxis tick={{ fill: textColor, fontSize: 11 }} tickFormatter={(v) => formatCurrencyShort(Number(v))} width="auto" />
                   <RechartsTooltip formatter={(value) => formatCurrencyFull(Number(value))} contentStyle={tooltipStyle} />
                   <Bar dataKey="principal" name="Principal" stackId="a" fill="#48BB78" radius={[0, 0, 0, 0]} />
                   <Bar dataKey="interest" name="Interest" stackId="a" fill="#FC8181" radius={[4, 4, 0, 0]} />
@@ -655,7 +655,7 @@ function Charts(props: ChartsProps) {
                 <AreaChart data={amortizationData} margin={{ left: 5, right: 10 }}>
                   <CartesianGrid strokeDasharray="3 3" stroke={gridStroke} />
                   <XAxis dataKey="year" tick={{ fill: textColor, fontSize: 12 }} />
-                  <YAxis tick={{ fill: textColor, fontSize: 12 }} tickFormatter={(v) => formatCurrencyShort(Number(v))} />
+                  <YAxis tick={{ fill: textColor, fontSize: 12 }} tickFormatter={(v) => formatCurrencyShort(Number(v))} width="auto" />
                   <RechartsTooltip formatter={(value) => formatCurrencyFull(Number(value))} contentStyle={tooltipStyle} />
                   <Area type="monotone" dataKey="balance" name="Remaining balance" stroke="#4299E1" fill="#4299E1" fillOpacity={0.15} strokeWidth={2} />
                   <Area type="monotone" dataKey="interest" name="Cumulative interest" stroke="#FC8181" fill="#FC8181" fillOpacity={0.15} strokeWidth={2} />
@@ -683,8 +683,8 @@ function Charts(props: ChartsProps) {
                 <BarChart data={annualCashflowData} margin={{ left: 5, right: 10 }}>
                   <CartesianGrid strokeDasharray="3 3" stroke={gridStroke} />
                   <XAxis dataKey="year" tick={{ fill: textColor, fontSize: 11 }} interval={xAxisIntervalLong} />
-                  <YAxis tick={{ fill: textColor, fontSize: 11 }} tickFormatter={(v) => formatCurrencyShort(Number(v))} />
-                  <RechartsTooltip formatter={(value) => formatCurrencyFull(Number(value))} contentStyle={tooltipStyle} />
+                  <YAxis tick={{ fill: textColor, fontSize: 11 }} tickFormatter={(v) => formatCurrencyShort(Number(v))} width="auto" />
+                  <RechartsTooltip formatter={(value) => formatCurrencyFull(Number(value))} contentStyle={tooltipStyle} itemStyle={{ color: textColor }} />
                   <ReferenceLine y={0} stroke={textColor} strokeDasharray="3 3" />
                   <Bar dataKey="cashflow" name="Annual cashflow" radius={[4, 4, 0, 0]}>
                     {annualCashflowData.map((entry, i) => (
@@ -705,7 +705,7 @@ function Charts(props: ChartsProps) {
                 <AreaChart data={incomeVsExpensesData} margin={{ left: 5, right: 10 }}>
                   <CartesianGrid strokeDasharray="3 3" stroke={gridStroke} />
                   <XAxis dataKey="year" tick={{ fill: textColor, fontSize: 11 }} interval={xAxisIntervalLong} />
-                  <YAxis tick={{ fill: textColor, fontSize: 11 }} tickFormatter={(v) => formatCurrencyShort(Number(v))} />
+                  <YAxis tick={{ fill: textColor, fontSize: 11 }} tickFormatter={(v) => formatCurrencyShort(Number(v))} width="auto" />
                   <RechartsTooltip formatter={(value) => formatCurrencyFull(Number(value))} contentStyle={tooltipStyle} />
                   <ReferenceLine x={loanEndYear} stroke="#ED8936" strokeDasharray="3 3" label={{ value: "Loan end", fill: "#ED8936", fontSize: 10, position: "top" }} />
                   <Area type="monotone" dataKey="income" name="Rental income" stroke="#48BB78" fill="#48BB78" fillOpacity={0.2} strokeWidth={2} />
@@ -725,7 +725,7 @@ function Charts(props: ChartsProps) {
                 <ComposedChart data={expenseDecompositionData} margin={{ left: 5, right: 10 }}>
                   <CartesianGrid strokeDasharray="3 3" stroke={gridStroke} />
                   <XAxis dataKey="year" tick={{ fill: textColor, fontSize: 12 }} interval={xAxisIntervalLong} />
-                  <YAxis tick={{ fill: textColor, fontSize: 12 }} tickFormatter={(v) => formatCurrencyShort(Number(v))} />
+                  <YAxis tick={{ fill: textColor, fontSize: 12 }} tickFormatter={(v) => formatCurrencyShort(Number(v))} width="auto" />
                   <RechartsTooltip formatter={(value) => formatCurrencyFull(Number(value))} contentStyle={tooltipStyle} />
                   <Bar dataKey="fixedCosts" name="Fixed costs" stackId="expenses" fill="#E53E3E" fillOpacity={0.8} />
                   <Bar dataKey="propertyTax" name="Property tax" stackId="expenses" fill="#ED8936" fillOpacity={0.8} />
@@ -747,7 +747,7 @@ function Charts(props: ChartsProps) {
                 <AreaChart data={equityData} margin={{ left: 5, right: 10 }}>
                   <CartesianGrid strokeDasharray="3 3" stroke={gridStroke} />
                   <XAxis dataKey="year" tick={{ fill: textColor, fontSize: 12 }} />
-                  <YAxis tick={{ fill: textColor, fontSize: 12 }} tickFormatter={(v) => formatCurrencyShort(Number(v))} />
+                  <YAxis tick={{ fill: textColor, fontSize: 12 }} tickFormatter={(v) => formatCurrencyShort(Number(v))} width="auto" />
                   <RechartsTooltip formatter={(value) => formatCurrencyFull(Number(value))} contentStyle={tooltipStyle} />
                   <ReferenceLine y={0} stroke={textColor} strokeWidth={1} />
                   <Area type="monotone" dataKey="paidEquity" name="Equity (loan repayment)" stackId="1" stroke="#4299E1" fill="#4299E1" fillOpacity={0.3} strokeWidth={2} />
@@ -767,7 +767,7 @@ function Charts(props: ChartsProps) {
                 <LineChart data={cumulativeCashflowData} margin={{ left: 5, right: 10 }}>
                   <CartesianGrid strokeDasharray="3 3" stroke={gridStroke} />
                   <XAxis dataKey="year" tick={{ fill: textColor, fontSize: 12 }} />
-                  <YAxis tick={{ fill: textColor, fontSize: 12 }} tickFormatter={(v) => formatCurrencyShort(Number(v))} />
+                  <YAxis tick={{ fill: textColor, fontSize: 12 }} tickFormatter={(v) => formatCurrencyShort(Number(v))} width="auto" />
                   <RechartsTooltip formatter={(value) => formatCurrencyFull(Number(value))} contentStyle={tooltipStyle} />
                   <ReferenceLine y={0} stroke={textColor} strokeDasharray="3 3" label={{ value: "Break-even", fill: textColor, fontSize: 11 }} />
                   <ReferenceLine x={loanEndYear} stroke="#ED8936" strokeDasharray="3 3" label={{ value: "Loan end", fill: "#ED8936", fontSize: 10, position: "top" }} />
@@ -789,7 +789,7 @@ function Charts(props: ChartsProps) {
                 <LineChart data={totalReturnData} margin={{ left: 5, right: 10 }}>
                   <CartesianGrid strokeDasharray="3 3" stroke={gridStroke} />
                   <XAxis dataKey="year" tick={{ fill: textColor, fontSize: 12 }} />
-                  <YAxis tick={{ fill: textColor, fontSize: 12 }} tickFormatter={(v) => formatCurrencyShort(Number(v))} />
+                  <YAxis tick={{ fill: textColor, fontSize: 12 }} tickFormatter={(v) => formatCurrencyShort(Number(v))} width="auto" />
                   <RechartsTooltip formatter={(value) => formatCurrencyFull(Number(value))} contentStyle={tooltipStyle} />
                   <ReferenceLine y={0} stroke={textColor} strokeDasharray="3 3" />
                   <ReferenceLine x={loanEndYear} stroke="#ED8936" strokeDasharray="3 3" label={{ value: "Loan end", fill: "#ED8936", fontSize: 10, position: "top" }} />
@@ -819,9 +819,9 @@ function Charts(props: ChartsProps) {
                   <ResponsiveContainer width="100%" height={230}>
                     <BarChart data={profitCompositionData} margin={{ left: 5, right: 10 }}>
                       <CartesianGrid strokeDasharray="3 3" stroke={gridStroke} />
-                      <XAxis dataKey="name" tick={{ fill: textColor, fontSize: 10 }} interval={0} angle={-30} textAnchor="end" height={50} />
-                      <YAxis tick={{ fill: textColor, fontSize: 12 }} tickFormatter={(v) => formatCurrencyShort(Number(v))} />
-                      <RechartsTooltip formatter={(value) => formatCurrencyFull(Number(value))} contentStyle={tooltipStyle} />
+                      <XAxis dataKey="name" tick={{ fill: textColor, fontSize: 10 }} interval={0} angle={-30} textAnchor="end" height={60} />
+                      <YAxis tick={{ fill: textColor, fontSize: 12 }} tickFormatter={(v) => formatCurrencyShort(Number(v))} width="auto" />
+                      <RechartsTooltip formatter={(value) => formatCurrencyFull(Number(value))} contentStyle={tooltipStyle} itemStyle={{ color: textColor }} />
                       <ReferenceLine y={0} stroke={textColor} strokeDasharray="3 3" />
                       <Bar dataKey="value" name="Amount">
                         {profitCompositionData.map((entry) => (
@@ -869,7 +869,7 @@ function Charts(props: ChartsProps) {
                   <ComposedChart data={stressChartData} margin={{ left: 5, right: 10 }}>
                     <CartesianGrid strokeDasharray="3 3" stroke={gridStroke} />
                     <XAxis dataKey="year" tick={{ fill: textColor, fontSize: 12 }} interval={xAxisIntervalLong} />
-                    <YAxis tick={{ fill: textColor, fontSize: 12 }} tickFormatter={(v) => formatCurrencyShort(Number(v))} />
+                    <YAxis tick={{ fill: textColor, fontSize: 12 }} tickFormatter={(v) => formatCurrencyShort(Number(v))} width="auto" />
                     <RechartsTooltip formatter={(value) => formatCurrencyFull(Number(value))} contentStyle={tooltipStyle} />
                     <ReferenceLine y={0} stroke={textColor} strokeDasharray="3 3" />
                     <Area type="monotone" dataKey="optimistic" stroke="none" fill="#48BB78" fillOpacity={0.08} legendType="none" tooltipType="none" />
