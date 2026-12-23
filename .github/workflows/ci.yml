@@ -74,6 +74,15 @@ jobs:
         run: pnpm install --frozen-lockfile
       - name: Build
         run: pnpm build
+      # What deploy.yml publishes once every job here has passed.
+      - name: Keep the site for its deployment
+        if: github.event_name == 'push'
+        uses: actions/upload-artifact@v4
+        with:
+          name: site
+          path: out
+          if-no-files-found: error
+          retention-days: 7
 
   docker:
     name: Docker Build & Push
