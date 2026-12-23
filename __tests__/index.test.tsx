@@ -78,10 +78,10 @@ describe("calculator page", () => {
     renderPage();
 
     expect(screen.getByText("Real Estate ROI Calculator")).toBeInTheDocument();
-    // Percentages are rendered with two decimals via toLocaleString("en-US").
-    expect(rowValue("Net yield")).toContain(Number(d.netYield).toFixed(2));
-    expect(rowValue("Gross yield")).toContain(Number(d.grossYield).toFixed(2));
-    expect(rowValue("Loan-to-Value (LTV)")).toContain(Number(d.ltv).toFixed(2));
+    // Percentages are shown with the decimals they were computed with, and no more.
+    expect(rowValue("Net yield")).toContain(`${d.netYield} %`);
+    expect(rowValue("Gross yield")).toContain(`${d.grossYield} %`);
+    expect(rowValue("Loan-to-Value (LTV)")).toContain(`${d.ltv} %`);
     expect(rowValue("GRM")).toContain(d.grm);
   });
 
@@ -115,7 +115,7 @@ describe("calculator page", () => {
     expect(priceInput.value).toBe("300000");
 
     const d = analyzeDeal({ ...DEAL_DEFAULTS, housingPrice: 300000, rent: 2000 });
-    expect(rowValue("Net yield")).toContain(Number(d.netYield).toFixed(2));
+    expect(rowValue("Net yield")).toContain(`${d.netYield} %`);
   });
 
   it("recomputes the results and updates the URL when an input changes", async () => {
@@ -129,7 +129,7 @@ describe("calculator page", () => {
 
     const expected = analyzeDeal({ ...DEAL_DEFAULTS, rent: 1500 });
     await waitFor(() =>
-      expect(rowValue("Gross yield")).toContain(Number(expected.grossYield).toFixed(2))
+      expect(rowValue("Gross yield")).toContain(`${expected.grossYield} %`)
     );
     expect(rowValue("Gross yield")).not.toBe(before);
 
