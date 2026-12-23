@@ -82,7 +82,7 @@ The calculator opens with pre-filled example values — just adjust the numbers 
 | Credit | Total operation cost | Investment + interest (true total cost) |
 | Rental | Net monthly income | After vacancy, mgmt fees, CapEx, costs, and taxes |
 | Rental | Monthly / Annual cashflow | Net income - mortgage |
-| Rental | Break-even rent | Min rent for zero cashflow (accounts for vacancy, mgmt, CapEx) |
+| Rental | Break-even rent | Min rent for zero cashflow (accounts for vacancy, mgmt, CapEx; N/A when they take the whole rent) |
 | Performance | Gross yield | Annual rent / investment |
 | Performance | Net yield | Net annual income / investment |
 | Performance | Cash-on-cash | Annual cashflow / down payment (N/A if 100% financed) |

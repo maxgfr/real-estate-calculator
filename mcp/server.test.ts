@@ -24,4 +24,5 @@ it("says that a ratio does not exist, and does not rate it", () => {
   const { indicators } = answerOf("compute_metrics", { rent: 0 });
   expect(indicators.grm).toEqual({ value: "N/A", rating: null });
   expect(indicators.oerPercent).toEqual({ value: "N/A", rating: null });
+  expect(answerOf("compute_metrics", { vacancyRate: 100 }).monthlyIncome.breakEvenRent).toBe("N/A");
 });

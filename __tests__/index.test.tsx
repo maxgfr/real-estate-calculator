@@ -245,6 +245,20 @@ describe("calculator page", () => {
     expect(document.body.textContent).not.toContain("NaN");
   });
 
+  it("shows no break-even rent when the property always stands empty", async () => {
+    const user = userEvent.setup();
+    const { aoa_to_sheet } = (jest.requireMock("xlsx") as { utils: { aoa_to_sheet: jest.Mock } }).utils;
+    aoa_to_sheet.mockClear();
+    query = { ...query, vacancyRate: "100" };
+    renderPage();
+    expect(rowValue("Break-even rent")).toBe("N/A");
+
+    await user.click(screen.getByRole("button", { name: /Export/ }));
+    const results = aoa_to_sheet.mock.calls[3][0] as (string | number)[][];
+    expect(results.find((r) => r[0] === "Break-even rent")?.[1]).toBe("N/A");
+    expect(results.find((r) => r[0] === "OER")?.[1]).toBe("N/A");
+  });
+
   it("passes Infinity, not zero, to the charts when there is no mortgage", () => {
     query = { ...query, bankLoan: "0", bankRate: "0" };
     renderPage();

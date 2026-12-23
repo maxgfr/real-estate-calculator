@@ -275,6 +275,11 @@ describe('buildExportSheets', () => {
       }
     });
 
+    it('writes N/A when no rent breaks even', () => {
+      const { results } = buildExportSheets(inputs, { ...metrics, breakEvenRent: 'N/A' }, projections, exitScenario, []);
+      expect(results.find(r => r[0] === 'Break-even rent')?.[1]).toBe('N/A');
+    });
+
     it('should round management rate to 2 decimals (handles months/year unit conversion)', () => {
       // When the user picks 'months/year' unit, the page computes
       // effectiveMgmtRatePercent = 1 × 100 / 12 = 8.333333... which would

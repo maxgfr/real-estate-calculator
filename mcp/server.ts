@@ -98,7 +98,7 @@ function summarize(inputs: DealInputs) {
       netIncome: Math.round(d.income.netIncome),
       mortgage: -Math.round(d.monthlyMortgageExact),
       cashflow: Math.round(d.cashflowExact),
-      breakEvenRent: Number(d.breakEvenRent),
+      breakEvenRent: ratio(d.breakEvenRent),
     },
     indicators: {
       grossYieldPercent: ratio(d.grossYield),

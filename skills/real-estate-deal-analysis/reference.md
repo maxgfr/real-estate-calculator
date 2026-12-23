@@ -65,6 +65,7 @@ is why.
 |---|---|
 | `"N/A"` on cash-on-cash or exit ROI | No equity at risk: the down payment is zero or negative. The ratio is undefined, not zero |
 | `"N/A"` on any other ratio | Its denominator is zero: no rent for GRM, no collected rent for OER, no price for LTV, cap rate and the 1% rule, no investment for the yields. It has no rating either |
+| `"N/A"` on break-even rent | Vacancy, management fees and the CapEx reserve take the whole rent, so no rent covers the costs |
 | `"∞"` on DSCR | No mortgage. Coverage is unconstrained |
 | `null` in `annualizedRoiByExitYear` | The loss would exceed the whole down payment, so no annualized rate exists. A gap, not a zero |
 | `null` payback year | Cumulative cash never turns non-negative and stays there within the horizon |

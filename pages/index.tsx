@@ -482,7 +482,7 @@ const Home: NextPage = () => {
         netAnnualIncome: Math.round(netMonthlyIncomeExact * 12),
         cashflow: strip(cashflow) + 0,
         annualCashflow: Math.round(cashflowExact * 12),
-        breakEvenRent: strip(breakEvenRent),
+        breakEvenRent: breakEvenRent === 'N/A' ? 'N/A' : strip(breakEvenRent),
         grossYield,
         netYield,
         cashOnCash,
@@ -813,7 +813,7 @@ const Home: NextPage = () => {
                   color={Number(cashflow) >= 0 ? textCashflowPositive : textCashflowNegative}
                   tooltip="Monthly cashflow × 12. Total gain or loss per year after all costs and mortgage."
                 />
-                <FlexRow label="Break-even rent" value={formatCurrency(breakEvenRent)} tooltip="Minimum monthly rent to reach zero cashflow: (costs + tax/12 + mortgage) / ((1 − vacancy%) × (1 − mgmt%) − capex%). Accounts for vacancy, management fees, and CapEx reserve." />
+                <FlexRow label="Break-even rent" value={breakEvenRent === 'N/A' ? 'N/A' : formatCurrency(breakEvenRent)} tooltip="Minimum monthly rent to reach zero cashflow: (costs + tax/12 + mortgage) / ((1 − vacancy%) × (1 − mgmt%) − capex%). Accounts for vacancy, management fees, and CapEx reserve. N/A when these take the whole rent: no rent is then enough." />
 
                 <SectionLabel label="Performance" />
                 <FlexRow label="Gross yield" value={formatPercent(grossYield)} tooltip="(Annual rent / Total investment) × 100. Uses total investment (purchase + closing + renovation), more conservative than market listings using purchase price only. Does not account for expenses — use net yield for a realistic view." />
@@ -1170,7 +1170,7 @@ const formulas = [
   {
     title: "Break-Even Rent",
     formula: "Break-even = (Monthly costs + Property tax / 12 + Mortgage) / ((1 - Vacancy / 100) x (1 - Mgmt / 100) - CapEx / 100)",
-    note: "Minimum monthly rent to reach zero cashflow. Accounts for vacancy, management fees, and CapEx reserve.",
+    note: "Minimum monthly rent to reach zero cashflow. Accounts for vacancy, management fees, and CapEx reserve. N/A when these take the whole rent.",
   },
   {
     title: "Gross Yield",

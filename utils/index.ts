@@ -149,7 +149,8 @@ export const getBreakEvenRent = (
   const mgmtFactor = 1 - Number(managementRatePercent) / 100;
   const capexFactor = Number(capexRatePercent) / 100;
   const denominator = vacancyFactor * mgmtFactor - capexFactor;
-  if (denominator <= 0) return '0';
+  // Every unit of rent goes to vacancy, fees and reserve: no rent covers the costs.
+  if (denominator <= 0) return 'N/A';
   const rent =
     (Number(monthlyCosts) +
       Number(annualPropertyTax) / 12 +

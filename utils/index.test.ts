@@ -203,9 +203,9 @@ describe('getBreakEvenRent', () => {
     expect(Number(result)).toBeCloseTo(1179, 0);
   });
 
-  it('should return 0 when vacancy rate is 100%', () => {
+  it('should return N/A when vacancy rate is 100%', () => {
     const result = getBreakEvenRent('150', '1200', '870', '100');
-    expect(result).toBe('0');
+    expect(result).toBe('N/A');
   });
 
   it('should handle zero costs', () => {

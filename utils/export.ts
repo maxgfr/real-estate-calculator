@@ -46,7 +46,7 @@ export type ExportMetrics = {
   netAnnualIncome: number;
   cashflow: number;
   annualCashflow: number;
-  breakEvenRent: number;
+  breakEvenRent: number | "N/A";
   grossYield: string;
   netYield: string;
   cashOnCash: string;
