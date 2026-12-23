@@ -35,7 +35,7 @@
 pnpm install   # Install dependencies
 pnpm dev       # Start dev server (http://localhost:3000)
 pnpm build     # Production build
-pnpm test      # Run tests (348)
+pnpm test      # Run tests (349)
 pnpm typecheck # tsc --noEmit across the whole repo, MCP server included
 pnpm mcp       # Run the MCP server on stdio
 ```

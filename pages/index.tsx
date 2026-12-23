@@ -1100,18 +1100,20 @@ const FlexRow: React.FC<{
   const labelColor = useColorModeValue("gray.600", "gray.400");
   const defaultColor = useColorModeValue("gray.900", "gray.100");
   const valueColor = color ?? defaultColor;
+  // A term and its definition, like the cards above: the help button stays with the label
   return (
     <Box
+      as="dl"
       display="flex"
       justifyContent="space-between"
       alignItems="center"
       fontSize="sm"
     >
-      <HStack spacing={1}>
+      <HStack as="dt" spacing={1}>
         <Text color={labelColor}>{label}</Text>
         {tooltip && <Help about={label} text={tooltip} />}
       </HStack>
-      <Text fontWeight="semibold" color={valueColor}>
+      <Text as="dd" fontWeight="semibold" color={valueColor}>
         {value}
       </Text>
     </Box>

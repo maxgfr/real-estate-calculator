@@ -54,21 +54,15 @@ jest.mock("xlsx", () => ({
 const renderPage = () => render(<ChakraProvider><Home /></ChakraProvider>);
 
 /**
- * The value rendered next to a labelled row. Several labels appear both in the
- * at-a-glance summary and in the detail list, and the nesting depth differs
- * between the two, so walk up from the label until an ancestor also carries the
- * value and return whatever follows the label.
+ * The figure of a labelled row, read as a screen reader does: the term that holds
+ * the label, then its definition. Several labels appear both in the at-a-glance
+ * summary and in the detail list, with the same figure: the first one is returned.
  */
 const rowValue = (label: string): string => {
-  for (const node of screen.getAllByText(label)) {
-    let el: HTMLElement | null = node;
-    while (el && el.textContent?.trim() === label) el = el.parentElement;
-    const text = el?.textContent?.trim() ?? "";
-    if (text.startsWith(label) && text.length > label.length) {
-      return text.slice(label.length).trim();
-    }
-  }
-  throw new Error(`no value found next to "${label}"`);
+  const term = screen.getAllByText(label).map((node) => node.closest("dt")).find((dt) => dt !== null);
+  const figure = term?.nextElementSibling;
+  if (figure?.tagName !== "DD") throw new Error(`no value found next to "${label}"`);
+  return figure.textContent?.trim() ?? "";
 };
 
 beforeEach(() => {
@@ -89,6 +83,17 @@ describe("calculator page", () => {
     expect(rowValue("Gross yield")).toContain(Number(d.grossYield).toFixed(2));
     expect(rowValue("Loan-to-Value (LTV)")).toContain(Number(d.ltv).toFixed(2));
     expect(rowValue("GRM")).toContain(d.grm);
+  });
+
+  it("gives every label its figure, and leaves the help button with the label", () => {
+    renderPage();
+    const terms = screen.getAllByRole("term");
+    expect(terms.length).toBeGreaterThan(20);
+    for (const term of terms) {
+      expect(term.nextElementSibling).toHaveRole("definition");
+      expect(term.nextElementSibling?.textContent?.trim()).toMatch(/\S/);
+      expect(term.nextElementSibling?.querySelector("button")).toBeNull();
+    }
   });
 
   it("pushes the defaults to the URL on first load so the link is shareable", async () => {
