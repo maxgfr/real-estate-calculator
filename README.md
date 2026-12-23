@@ -14,7 +14,7 @@
 - **Stress test** — automatic optimistic/base/pessimistic scenarios with comparison table and 3-curve chart
 - **Deal scoring** — radar chart profiling deal quality across 4 axes (DSCR, CoC, Net Yield, GRM)
 - **Shareable URLs** — every input is reflected in the URL, bookmark or share any scenario, or press **Copy link**
-- **Nothing typed is lost** — the last deal comes back when you open the page without a link (kept in this browser only), and a reset can be undone
+- **Nothing typed is lost** — the last deal comes back when you open the page without a link (kept in this browser only; if the browser refuses to save it, the page says so and the link still holds it), and a reset can be undone
 - **Numbers as you write them** — `3,5` or `3.5`, `150 000` or `150,000`
 - **Excel export** — multi-sheet workbook (Purchase, Mortgage, Rental, Results) with all metrics and projections
 - **Multi-currency** — EUR, USD, GBP, CHF, CAD with correct locale formatting

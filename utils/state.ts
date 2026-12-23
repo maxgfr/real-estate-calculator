@@ -75,11 +75,13 @@ export function boundedAmount(raw: string | number, min: number, max: number): n
  */
 export const LAST_DEAL_KEY = "real-estate-calculator:last-deal";
 
-export function rememberDeal(query: Record<string, string>): void {
+/** `false` when the browser refuses, full or blocked: only the address holds the deal then. */
+export function rememberDeal(query: Record<string, string>): boolean {
   try {
     localStorage.setItem(LAST_DEAL_KEY, JSON.stringify(query));
+    return true;
   } catch {
-    /* full or blocked storage: the address still holds the deal */
+    return false;
   }
 }
 

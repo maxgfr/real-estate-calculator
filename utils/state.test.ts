@@ -185,6 +185,13 @@ describe("the last deal", () => {
     expect(recallDeal()).toEqual({ rent: "1200" });
   });
 
+  it("says whether the browser saved it", () => {
+    expect(rememberDeal({ rent: "1200" })).toBe(true);
+    const refusal = jest.spyOn(Storage.prototype, "setItem").mockImplementation(() => { throw new Error("full"); });
+    expect(rememberDeal({ rent: "1300" })).toBe(false);
+    refusal.mockRestore();
+  });
+
   it.each(["{broken", "null", "3"])("ignores a damaged copy: %s", (saved) => {
     localStorage.setItem(LAST_DEAL_KEY, saved);
     expect(recallDeal()).toEqual({});

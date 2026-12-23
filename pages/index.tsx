@@ -255,6 +255,7 @@ const Home: NextPage = () => {
   const [beforeReset, setBeforeReset] = useState<Deal | null>(null);
   const [linkCopied, setLinkCopied] = useState(false);
   const [exportFailed, setExportFailed] = useState(false);
+  const [saveFailed, setSaveFailed] = useState(false);
   // What this page last wrote to the address, until the router reports it back.
   const pendingQuery = useRef<Record<string, string> | null>(null);
   const { isOpen, onOpen, onClose } = useDisclosure();
@@ -337,7 +338,7 @@ const Home: NextPage = () => {
     setBeforeReset(null);
     const query = queryFromDeal(next);
     pendingQuery.current = query;
-    rememberDeal(query);
+    setSaveFailed(!rememberDeal(query));
     void router[navigate]({ query }, undefined, { shallow: true, scroll: false });
   };
 
@@ -684,6 +685,12 @@ const Home: NextPage = () => {
             {exportFailed && (
               <Text role="alert" fontSize="sm" color={textCashflowNegative}>
                 The Excel file could not be made. Check the connection, reload the page and try again: the address keeps your figures.
+              </Text>
+            )}
+
+            {saveFailed && (
+              <Text role="alert" fontSize="sm" color={textCashflowNegative}>
+                This browser refuses to save your figures. Use &quot;Copy link&quot; to keep them: without the link, the page will not bring them back.
               </Text>
             )}
 

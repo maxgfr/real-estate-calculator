@@ -126,6 +126,17 @@ it("shows no NaN for a damaged link", () => {
   expect(field(/^Purchase price/).value).toBe("150000");
 });
 
+it("says so when the browser refuses to save the deal", async () => {
+  open();
+  const refusal = jest.spyOn(Storage.prototype, "setItem").mockImplementation(() => { throw new Error("full"); });
+  await type(field(/^Monthly rent/), "1100");
+  expect(screen.getByRole("alert")).toHaveTextContent(/refuses to save your figures.*Copy link/);
+  refusal.mockRestore();
+
+  await type(field(/^Monthly rent/), "1200");
+  expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+});
+
 it("shares the deal it calculates, when a field holds no number", async () => {
   const page = open();
   await type(field(/^Monthly rent/), "900 €");
