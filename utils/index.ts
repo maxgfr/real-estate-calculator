@@ -89,11 +89,16 @@ export const getTotalPurchasePrice = (
   return isNaN(total) ? "0" : total.toFixed(decimal);
 };
 
+/** A ratio for a chart: `null` where it does not exist, which draws nothing instead of a zero. */
+export const ratioOrNull = (ratio: string): number | null =>
+  ratio === "N/A" ? null : ratio === "∞" ? Infinity : Number(ratio);
+
 export const getYield = (
   annualRevenue: string | number,
   totalCost: string | number,
   decimal = 2
 ): string => {
+  if (Number(totalCost) === 0) return "N/A";
   const yieldPercentage = (Number(annualRevenue) / Number(totalCost)) * 100;
   return isNaN(yieldPercentage) || !isFinite(yieldPercentage)
     ? "0"
@@ -158,6 +163,7 @@ export const getLTV = (
   purchasePrice: string | number,
   decimal = 1
 ): string => {
+  if (Number(purchasePrice) === 0) return 'N/A';
   const ltv = (Number(loanAmount) / Number(purchasePrice)) * 100;
   return isNaN(ltv) || !isFinite(ltv) ? '0' : ltv.toFixed(decimal);
 };
@@ -179,7 +185,7 @@ export const getGRM = (
   decimal = 1
 ): string => {
   const rent = Number(annualGrossRent);
-  if (rent === 0) return '0';
+  if (rent === 0) return 'N/A';
   const grm = Number(purchasePrice) / rent;
   return isNaN(grm) || !isFinite(grm) ? '0' : grm.toFixed(decimal);
 };
@@ -190,7 +196,7 @@ export const getCapRate = (
   decimal = 2
 ): string => {
   const value = Number(propertyValue);
-  if (value === 0) return '0';
+  if (value === 0) return 'N/A';
   const capRate = (Number(netOperatingIncome) / value) * 100;
   return isNaN(capRate) || !isFinite(capRate) ? '0' : capRate.toFixed(decimal);
 };
@@ -201,7 +207,7 @@ export const getOnePercentRule = (
   decimal = 2
 ): string => {
   const price = Number(purchasePrice);
-  if (price === 0) return '0';
+  if (price === 0) return 'N/A';
   const ratio = (Number(monthlyRent) / price) * 100;
   return isNaN(ratio) || !isFinite(ratio) ? '0' : ratio.toFixed(decimal);
 };
@@ -212,7 +218,7 @@ export const getOER = (
   decimal = 1
 ): string => {
   const income = Number(monthlyGrossIncome);
-  if (income === 0) return '0';
+  if (income === 0) return 'N/A';
   const oer = (Number(monthlyExpenses) / income) * 100;
   return isNaN(oer) || !isFinite(oer) ? '0' : oer.toFixed(decimal);
 };
@@ -398,11 +404,12 @@ export function computeStressScenarios(
 
 // --- Deal profile scoring ---
 
+/** `null` for a ratio that does not exist: it has no score, so its axis is left out. */
 export function computeDealProfileScores(
-  dscr: number,
-  cashOnCash: number,
-  netYield: number,
-  grm: number
+  dscr: number | null,
+  cashOnCash: number | null,
+  netYield: number | null,
+  grm: number | null
 ): { metric: string; score: number; fullMark: number }[] {
   // `thresholds` is always given worst-to-best for ascending metrics and
   // best-to-worst for descending ones — i.e. always sorted ascending. Do not
@@ -427,15 +434,14 @@ export function computeDealProfileScores(
 
   // An infinite DSCR means no mortgage at all, which is the best possible case.
   // A NaN one means the income is undefined — that must not read as perfect.
-  const dscrScore = Math.round(score(dscr, [0.8, 1.0, 1.25, 1.5], true));
-  const cocScore = Math.round(score(cashOnCash, [0, 4, 8, 12], true));
-  const nyScore = Math.round(score(netYield, [1, 3, 5, 7], true));
-  const grmScore = Math.round(score(grm, [10, 15, 20, 25], false));
+  const axis = (
+    metric: string, value: number | null, thresholds: [number, number, number, number], ascending: boolean
+  ) => value === null ? [] : [{ metric, score: Math.round(score(value, thresholds, ascending)), fullMark: 100 }];
 
   return [
-    { metric: "DSCR", score: dscrScore, fullMark: 100 },
-    { metric: "Cash-on-Cash", score: cocScore, fullMark: 100 },
-    { metric: "Net Yield", score: nyScore, fullMark: 100 },
-    { metric: "GRM", score: grmScore, fullMark: 100 },
+    ...axis("DSCR", dscr, [0.8, 1.0, 1.25, 1.5], true),
+    ...axis("Cash-on-Cash", cashOnCash, [0, 4, 8, 12], true),
+    ...axis("Net Yield", netYield, [1, 3, 5, 7], true),
+    ...axis("GRM", grm, [10, 15, 20, 25], false),
   ];
 }

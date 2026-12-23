@@ -109,8 +109,7 @@ describe('getYield', () => {
 
   it('should handle zero total cost', () => {
     const result = getYield('9600', '0');
-    // Returns "0" when division by zero occurs (isNaN check in function)
-    expect(result).toBe('0');
+    expect(result).toBe('N/A');
   });
 
   it('should handle zero revenue', () => {
@@ -253,8 +252,8 @@ describe('getLTV', () => {
     expect(getLTV('120000', '200000')).toBe('60.0');
   });
 
-  it('should return 0 for zero purchase price', () => {
-    expect(getLTV('150000', '0')).toBe('0');
+  it('should return N/A for zero purchase price', () => {
+    expect(getLTV('150000', '0')).toBe('N/A');
   });
 
   it('should handle NaN inputs', () => {
@@ -290,8 +289,8 @@ describe('getGRM', () => {
     expect(Number(result)).toBeCloseTo(16.7, 0);
   });
 
-  it('should return 0 when rent is zero', () => {
-    expect(getGRM('150000', '0')).toBe('0');
+  it('should return N/A when rent is zero', () => {
+    expect(getGRM('150000', '0')).toBe('N/A');
   });
 
   it('should handle low GRM (good deal)', () => {
@@ -485,6 +484,11 @@ describe('computeDealProfileScores', () => {
     expect(cocScore(10)).toBeLessThan(cocScore(12));
   });
 
+  it('should leave out a ratio that does not exist, instead of scoring it', () => {
+    const result = computeDealProfileScores(1.3, 8, 5, null);
+    expect(result.map(r => r.metric)).toEqual(['DSCR', 'Cash-on-Cash', 'Net Yield']);
+  });
+
   it('should floor a metric that is off the scale entirely', () => {
     const result = computeDealProfileScores(-1, -20, -3, 60);
     result.forEach(r => expect(r.score).toBe(10));
@@ -498,8 +502,8 @@ describe('getCapRate', () => {
     expect(getCapRate('12000', '200000')).toBe('6.00');
   });
 
-  it('should return 0 for zero property value', () => {
-    expect(getCapRate('12000', '0')).toBe('0');
+  it('should return N/A for zero property value', () => {
+    expect(getCapRate('12000', '0')).toBe('N/A');
   });
 });
 
@@ -514,8 +518,8 @@ describe('getOnePercentRule', () => {
     expect(Number(getOnePercentRule('750', '150000'))).toBeLessThan(1);
   });
 
-  it('should return 0 for zero price', () => {
-    expect(getOnePercentRule('750', '0')).toBe('0');
+  it('should return N/A for zero price', () => {
+    expect(getOnePercentRule('750', '0')).toBe('N/A');
   });
 });
 
@@ -525,8 +529,8 @@ describe('getOER', () => {
     expect(getOER('400', '1000')).toBe('40.0');
   });
 
-  it('should return 0 for zero income', () => {
-    expect(getOER('400', '0')).toBe('0');
+  it('should return N/A for zero income', () => {
+    expect(getOER('400', '0')).toBe('N/A');
   });
 });
 

@@ -267,6 +267,14 @@ describe('buildExportSheets', () => {
       expect(row![1]).toBe('N/A');
     });
 
+    it('writes N/A for every ratio that does not exist', () => {
+      const none = { ltv: 'N/A', grossYield: 'N/A', netYield: 'N/A', grm: 'N/A', capRate: 'N/A', onePercentRule: 'N/A', oer: 'N/A' };
+      const { results } = buildExportSheets(inputs, { ...metrics, ...none }, projections, exitScenario, []);
+      for (const label of ['LTV (Loan-to-Value)', 'Gross yield', 'Net yield', 'GRM', 'Cap Rate', '1% Rule', 'OER']) {
+        expect(results.find(r => r[0] === label)?.slice(0, 2)).toEqual([label, 'N/A']);
+      }
+    });
+
     it('should round management rate to 2 decimals (handles months/year unit conversion)', () => {
       // When the user picks 'months/year' unit, the page computes
       // effectiveMgmtRatePercent = 1 × 100 / 12 = 8.333333... which would

@@ -68,7 +68,7 @@ export and the MCP server read the same numbers by construction:
 - **Pre-tax model**: no income tax, no capital gains tax, no mortgage insurance, no selling
   costs, no discounting. `MODEL_CAVEATS` in `utils/deal.ts` is the canonical list — keep it in
   sync with the README note if the model gains a feature.
-- **Sentinels, not zeros**: `'N/A'` means undefined (no equity at risk), `'∞'` means no
+- **Sentinels, not zeros**: `'N/A'` means undefined (no equity at risk, no rent for a GRM), `'∞'` means no
   mortgage, `null` in a series means no value exists. Never coerce these to 0 — doing so
   previously plotted a total loss on the break-even line.
 - **Static export**: `output: 'export'` in next.config.js, `basePath: '/real-estate-calculator'` in production. Deployed via GitHub Pages + Docker/Nginx.

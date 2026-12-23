@@ -67,6 +67,9 @@ const dealShape = {
     .describe("Annual inflation applied to fixed costs and property tax, %"),
 };
 
+/** A ratio that does not exist stays "N/A": `Number` would make it NaN, which JSON writes as null. */
+const ratio = (raw: string): number | "N/A" => (raw === "N/A" ? "N/A" : Number(raw));
+
 function summarize(inputs: DealInputs) {
   const d = analyzeDeal(inputs);
   return {
@@ -76,7 +79,7 @@ function summarize(inputs: DealInputs) {
       renovation: inputs.houseWorks,
       totalInvestment: d.totalPriceExact,
       downPayment: d.downPaymentExact,
-      ltvPercent: Number(d.ltv),
+      ltvPercent: ratio(d.ltv),
     },
     mortgage: {
       loanAmount: inputs.bankLoan,
@@ -98,14 +101,14 @@ function summarize(inputs: DealInputs) {
       breakEvenRent: Number(d.breakEvenRent),
     },
     indicators: {
-      grossYieldPercent: Number(d.grossYield),
-      netYieldPercent: { value: Number(d.netYield), rating: rateIndicator("netYield", d.netYield) },
+      grossYieldPercent: ratio(d.grossYield),
+      netYieldPercent: { value: ratio(d.netYield), rating: rateIndicator("netYield", d.netYield) },
       cashOnCashPercent: { value: d.cashOnCash, rating: rateIndicator("cashOnCash", d.cashOnCash) },
       dscr: { value: d.dscr, rating: rateIndicator("dscr", d.dscr) },
-      capRatePercent: { value: Number(d.capRate), rating: rateIndicator("capRate", d.capRate) },
-      grm: { value: Number(d.grm), rating: rateIndicator("grm", d.grm) },
-      onePercentRulePercent: { value: Number(d.onePercentRule), rating: rateIndicator("onePercentRule", d.onePercentRule) },
-      oerPercent: { value: Number(d.oer), rating: rateIndicator("oer", d.oer) },
+      capRatePercent: { value: ratio(d.capRate), rating: rateIndicator("capRate", d.capRate) },
+      grm: { value: ratio(d.grm), rating: rateIndicator("grm", d.grm) },
+      onePercentRulePercent: { value: ratio(d.onePercentRule), rating: rateIndicator("onePercentRule", d.onePercentRule) },
+      oerPercent: { value: ratio(d.oer), rating: rateIndicator("oer", d.oer) },
       noiAnnual: Math.round(Number(d.noi)),
     },
     dealProfileScores: d.dealScores,
@@ -126,7 +129,7 @@ server.registerTool(
     description:
       "Full indicator set for one property: purchase and loan totals, the monthly income waterfall, " +
       "and every ratio (gross/net yield, cash-on-cash, DSCR, cap rate, GRM, 1% rule, OER, LTV, break-even rent) " +
-      "rated against the app's benchmarks. Pre-tax model — see `caveats` in the response.",
+      "rated against the app's benchmarks. A ratio that does not exist is \"N/A\", with no rating. Pre-tax model — see `caveats` in the response.",
     inputSchema: dealShape,
   },
   async (inputs) => json(summarize(inputs as DealInputs))
@@ -259,12 +262,12 @@ server.registerTool(
         downPayment: d.downPaymentExact,
         monthlyCashflow: Math.round(d.cashflowExact),
         annualCashflow: Math.round(d.cashflowExact * 12),
-        grossYieldPercent: Number(d.grossYield),
-        netYieldPercent: Number(d.netYield),
+        grossYieldPercent: ratio(d.grossYield),
+        netYieldPercent: ratio(d.netYield),
         cashOnCashPercent: d.cashOnCash,
         dscr: d.dscr,
-        capRatePercent: Number(d.capRate),
-        grm: Number(d.grm),
+        capRatePercent: ratio(d.capRate),
+        grm: ratio(d.grm),
         paybackYear: d.projections?.breakevenYear ?? null,
         exitRoiPercent: d.exitScenario?.roi ?? null,
         annualizedExitRoiPercent: d.exitScenario?.annualizedRoi ?? null,

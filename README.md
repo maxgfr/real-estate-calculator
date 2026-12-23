@@ -99,6 +99,9 @@ The calculator opens with pre-filled example values — just adjust the numbers 
 | Exit scenario | Sale price, Capital gain, ROI | Sell at chosen year with full profit breakdown |
 | Stress test | 3-scenario comparison | Optimistic / Base / Pessimistic cashflow and metrics |
 
+A ratio that does not exist, such as a GRM without rent, reads `N/A` and has no rating: on the
+page, in the charts, in the Excel file and from the MCP server.
+
 ## Charts
 
 Organized in five sections: **Overview**, **Mortgage**, **Investment**, **Exit & Scenarios**, and **Stress Test**.
@@ -206,7 +209,8 @@ real-estate-calculator/
 │   ├── state.ts           # URL <-> state round-trip
 │   └── *.test.ts          # One suite per module
 ├── mcp/
-│   └── server.ts          # MCP server exposing the engine as tools
+│   ├── server.ts          # MCP server exposing the engine as tools
+│   └── server.test.ts     # Its answers, over stdio
 ├── skills/                # Skill for analysing a property in conversation
 ├── .github/workflows/
 │   ├── build.yml          # Build check

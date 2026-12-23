@@ -3,6 +3,7 @@ import {
   getBreakEvenRent, getCapRate, getCashOnCash, getDSCR, getGRM, getLTV,
   getMonthlyMortgagePayment, getOnePercentRule, getTotalPurchasePrice, getYield,
 } from './index';
+import { rateIndicator } from './benchmarks';
 import { monthlyIncomeBreakdown } from './model';
 
 const CASH_PURCHASE: DealInputs = { ...DEAL_DEFAULTS, bankLoan: 0, bankRate: 0, managementRate: 7 };
@@ -145,6 +146,22 @@ describe('analyzeDeal with amounts to the cent', () => {
     const d = analyzeDeal({ ...DEAL_DEFAULTS, housingPrice: 10000.4, notaryFees: 0, bankLoan: 10000 });
     expect(d.downPaymentExact).toBe(0.4);
     expect(d.cashOnCash).toBe(getCashOnCash(d.cashflowExact * 12, 0.4));
+  });
+});
+
+describe('analyzeDeal on ratios that do not exist', () => {
+  it('neither gives nor rates a GRM and an OER without rent', () => {
+    const d = analyzeDeal({ ...DEAL_DEFAULTS, rent: 0 });
+    expect([d.grm, d.oer]).toEqual(['N/A', 'N/A']);
+    expect(rateIndicator('grm', d.grm)).toBeNull();
+    expect(rateIndicator('oer', d.oer)).toBeNull();
+    expect(d.dealScores.map(s => s.metric)).not.toContain('GRM');
+  });
+
+  it('gives no ratio to a price of zero', () => {
+    const d = analyzeDeal({ ...DEAL_DEFAULTS, housingPrice: 0, notaryFees: 0, bankLoan: 0 });
+    expect([d.grossYield, d.netYield, d.ltv, d.capRate, d.onePercentRule]).toEqual(Array(5).fill('N/A'));
+    expect(rateIndicator('netYield', d.netYield)).toBeNull();
   });
 });
 

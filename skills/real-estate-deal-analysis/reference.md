@@ -64,6 +64,7 @@ is why.
 | Value | Meaning |
 |---|---|
 | `"N/A"` on cash-on-cash or exit ROI | No equity at risk: the down payment is zero or negative. The ratio is undefined, not zero |
+| `"N/A"` on any other ratio | Its denominator is zero: no rent for GRM, no collected rent for OER, no price for LTV, cap rate and the 1% rule, no investment for the yields. It has no rating either |
 | `"∞"` on DSCR | No mortgage. Coverage is unconstrained |
 | `null` in `annualizedRoiByExitYear` | The loss would exceed the whole down payment, so no annualized rate exists. A gap, not a zero |
 | `null` payback year | Cumulative cash never turns non-negative and stays there within the horizon |
@@ -100,7 +101,7 @@ interest rate nor the appreciation rate is stressed here. `compute_stress_test` 
 
 ## Deal profile scores
 
-Four axes scored 0–100 by piecewise interpolation, floor 10:
+Four axes scored 0–100 by piecewise interpolation, floor 10. An axis whose ratio is `"N/A"` is left out:
 
 | Axis | Thresholds (worst → best) |
 |---|---|

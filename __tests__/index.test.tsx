@@ -228,6 +228,23 @@ describe("calculator page", () => {
     expect(lastChartProps().downPayment).toBe(0);
   });
 
+  it("rates no ratio that does not exist", () => {
+    query = { ...query, rent: "0" };
+    const { unmount } = renderPage();
+    expect(rowValue("GRM")).toBe("N/A");
+    expect(rowValue("OER")).toBe("N/A");
+    expect(lastChartProps().grm).toBeNull();
+    unmount();
+
+    query = { housingPrice: "0", notaryFees: "0", bankLoan: "0" };
+    renderPage();
+    for (const label of ["Gross yield", "Net yield", "Loan-to-Value (LTV)", "Cap Rate", "1% Rule"]) {
+      expect(rowValue(label)).toBe("N/A");
+    }
+    expect(screen.getByText("Not rated")).toBeInTheDocument();
+    expect(document.body.textContent).not.toContain("NaN");
+  });
+
   it("passes Infinity, not zero, to the charts when there is no mortgage", () => {
     query = { ...query, bankLoan: "0", bankRate: "0" };
     renderPage();

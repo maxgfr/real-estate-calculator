@@ -54,6 +54,7 @@ import { InfoOutlineIcon, MoonIcon, SunIcon } from "@chakra-ui/icons";
 
 import {
   getEffectiveManagementRatePercent,
+  ratioOrNull,
   type ManagementRateUnit,
 } from "../utils";
 import {
@@ -188,8 +189,9 @@ const makeFormatCurrency = (currency: Currency) => (value: string): string =>
     currency,
   });
 
+/** "N/A", a ratio that does not exist, is shown as it is. */
 const formatPercent = (value: string): string =>
-  (Number(value) + 0).toLocaleString("en-US", {
+  value === "N/A" ? value : (Number(value) + 0).toLocaleString("en-US", {
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
   }) + " %";
@@ -430,8 +432,8 @@ const Home: NextPage = () => {
         notaryFees: inputs.notaryFees,
         houseWorks: inputs.houseWorks,
         loanAmount: inputs.bankLoan,
-        grossYield: Number(grossYield),
-        netYield: Number(netYield),
+        grossYield: ratioOrNull(grossYield),
+        netYield: ratioOrNull(netYield),
         cashOnCash: cashOnCash === "N/A" ? 0 : Number(cashOnCash),
         bankRate: inputs.bankRate,
         bankLoanPeriod: inputs.bankLoanPeriod,
@@ -447,8 +449,8 @@ const Home: NextPage = () => {
         managementRate: inputs.managementRate,
         capexRate: inputs.capexRate,
         exitYear: inputs.exitYear,
-        dscr: dscr === "∞" ? Infinity : Number(dscr),
-        grm: Number(grm),
+        dscr: ratioOrNull(dscr),
+        grm: ratioOrNull(grm),
         totalPrice: totalPriceExact,
         currency,
       }),
@@ -761,9 +763,9 @@ const Home: NextPage = () => {
                 <StatNumber
                   fontSize="2xl"
                   color={
-                    rateIndicator("netYield", netYield) === "weak"
-                      ? textRendementFaible
-                      : textRendementBon
+                    ["excellent", "good"].includes(rateIndicator("netYield", netYield) ?? "")
+                      ? textRendementBon
+                      : textRendementFaible
                   }
                   fontWeight="bold"
                 >
@@ -774,7 +776,8 @@ const Home: NextPage = () => {
                     excellent: "🎯 Excellent",
                     good: "👍 Good",
                     weak: "⚠️ Low",
-                  }[rateIndicator("netYield", netYield) ?? "weak"]}
+                    none: "Not rated",
+                  }[rateIndicator("netYield", netYield) ?? "none"]}
                 </StatHelpText>
               </Stat>
             </Box>
@@ -817,7 +820,7 @@ const Home: NextPage = () => {
                 <FlexRow label="Net yield" value={formatPercent(netYield)} color={Number(netYield) >= 3 ? textRendementBon : textRendementFaible} tooltip="(Net annual income / Total investment) × 100. Accounts for vacancy, management fees, CapEx, fixed costs, and property tax. Target: >5% excellent, 3-5% good." />
                 <FlexRow
                   label="Cash-on-cash return"
-                  value={cashOnCash === 'N/A' ? 'N/A' : formatPercent(cashOnCash)}
+                  value={formatPercent(cashOnCash)}
                   color={cashOnCash === 'N/A' ? undefined : Number(cashOnCash) >= 0 ? textCashflowPositive : textCashflowNegative}
                   tooltip="(Annual cashflow / Down payment) × 100. The actual return on the cash you invested. N/A when no equity is at risk (100% financed, or a loan larger than the total cost). Target: >8% excellent, 4-8% good."
                 />
@@ -850,13 +853,13 @@ const Home: NextPage = () => {
                 />
                 <FlexRow
                   label="1% Rule"
-                  value={`${onePercentRule} %`}
+                  value={onePercentRule === 'N/A' ? 'N/A' : `${onePercentRule} %`}
                   color={ratingColor("onePercentRule", onePercentRule)}
                   tooltip="Monthly rent / Purchase price × 100. Quick heuristic: ≥ 1% generally indicates a good cash-flowing deal. ≥ 0.7% acceptable in appreciating markets."
                 />
                 <FlexRow
                   label="OER"
-                  value={`${oer} %`}
+                  value={oer === 'N/A' ? 'N/A' : `${oer} %`}
                   color={ratingColor("oer", oer)}
                   tooltip="Operating Expense Ratio = Total operating expenses / Gross effective income × 100. Lower is better. ≤ 40% excellent, 40-60% normal, > 60% high expense burden."
                 />

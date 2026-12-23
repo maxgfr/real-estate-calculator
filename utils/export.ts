@@ -8,6 +8,10 @@ function roundForDisplay(n: number): number {
   return Math.round(n * 100) / 100;
 }
 
+/** "N/A" stays as it is; everything else is written as a decimal, or with its percent sign. */
+const decimalCell = (percent: string): string | number => (percent === "N/A" ? percent : parseFloat(percent) / 100);
+const percentCell = (percent: string): string => (percent === "N/A" ? percent : `${percent} %`);
+
 // --- Types ---
 
 export type ExportInputs = {
@@ -199,27 +203,27 @@ export function buildExportSheets(
     ["Metric", "Value", "Note"],
     ["Total investment cost", metrics.totalPrice, ""],
     ["Down payment", metrics.downPayment, ""],
-    ["LTV (Loan-to-Value)", `${metrics.ltv} %`, "Loan / Purchase price"],
+    ["LTV (Loan-to-Value)", percentCell(metrics.ltv), "Loan / Purchase price"],
     ["Monthly mortgage payment", metrics.monthlyMortgagePayment, ""],
     ["Net monthly income (all-in)", metrics.netMonthlyIncome, "After all expenses"],
     ["Monthly cashflow", metrics.cashflow, "Net income - Mortgage"],
     ["Annual cashflow", metrics.annualCashflow, ""],
     ["Break-even rent", metrics.breakEvenRent, "Min rent for zero cashflow"],
-    ["Gross yield", parseFloat(metrics.grossYield) / 100, "Format: decimal"],
-    ["Net yield", parseFloat(metrics.netYield) / 100, "Format: decimal"],
+    ["Gross yield", decimalCell(metrics.grossYield), "Format: decimal"],
+    ["Net yield", decimalCell(metrics.netYield), "Format: decimal"],
     ["Total interest paid", metrics.totalMortgageInterest, ""],
     ["Total operation cost", metrics.totalOperationCost, "Total investment + interest"],
-    ["Cash-on-cash return", metrics.cashOnCash === 'N/A' ? 'N/A' : parseFloat(metrics.cashOnCash) / 100, "Format: decimal"],
+    ["Cash-on-cash return", decimalCell(metrics.cashOnCash), "Format: decimal"],
     ["DSCR", metrics.dscr === '∞' ? '∞' : Number(metrics.dscr), "Debt Service Coverage Ratio"],
-    ["GRM", Number(metrics.grm), "Gross Rent Multiplier"],
+    ["GRM", metrics.grm === 'N/A' ? 'N/A' : Number(metrics.grm), "Gross Rent Multiplier"],
     ["Appreciation rate", `${inputs.appreciationRate} %`, "Annual (property value)"],
     ["Rent increase rate", `${inputs.rentIncreaseRate} %`, "Annual"],
     ["Expense inflation rate", `${inputs.expenseInflationRate} %`, "Annual (costs + tax)"],
     ["Management fees", `${roundForDisplay(inputs.managementRate)} %`, "Of effective rent"],
     ["CapEx reserve", `${inputs.capexRate} %`, "Of gross rent"],
-    ["Cap Rate", metrics.capRate === '0' ? 'N/A' : `${metrics.capRate} %`, "NOI / Property value"],
-    ["1% Rule", `${metrics.onePercentRule} %`, "Monthly rent / Purchase price"],
-    ["OER", `${metrics.oer} %`, "Operating expenses / Income"],
+    ["Cap Rate", metrics.capRate === '0' ? 'N/A' : percentCell(metrics.capRate), "NOI / Property value"],
+    ["1% Rule", percentCell(metrics.onePercentRule), "Monthly rent / Purchase price"],
+    ["OER", percentCell(metrics.oer), "Operating expenses / Income"],
     ["", "", ""],
     ["--- Projections ---", "", `At year ${projections?.period ?? inputs.bankLoanPeriod}`],
     ["Property value at loan end", projections?.propertyValue ?? 0, "Including appreciation"],

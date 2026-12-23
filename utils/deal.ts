@@ -27,6 +27,7 @@ import {
   getTotalOperationCost,
   getTotalPurchasePrice,
   getYield,
+  ratioOrNull,
   type ExitScenarioResult,
   type StressScenarioResult,
 } from "./index.ts";
@@ -212,10 +213,10 @@ export function analyzeDeal(inputs: DealInputs): DealAnalysis {
     onePercentRule: getOnePercentRule(rent, housingPrice),
     oer: getOER(String(Math.max(0, income.effectiveRent - income.noi)), String(income.effectiveRent)),
     dealScores: computeDealProfileScores(
-      dscr === "∞" ? Infinity : Number(dscr),
+      ratioOrNull(dscr),
       cashOnCash === "N/A" ? 0 : Number(cashOnCash),
-      Number(netYield),
-      Number(grm)
+      ratioOrNull(netYield),
+      ratioOrNull(grm)
     ),
     projections: computeProjections(inputs, operating, escalation, monthlyMortgageExact, downPaymentExact),
     exitScenario: computeExitScenario(

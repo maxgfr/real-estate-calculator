@@ -10,6 +10,7 @@ import { render, screen } from "@testing-library/react";
 import { ChakraProvider } from "@chakra-ui/react";
 
 import Charts from "./Charts";
+import { ratioOrNull } from "../utils";
 import { analyzeDeal, DEAL_DEFAULTS, type DealInputs } from "../utils/deal";
 import { computeAnnualCashflow, computeWaterfallData } from "../utils/projections";
 
@@ -35,8 +36,8 @@ function propsFor(inputs: DealInputs): ChartsProps {
     notaryFees: inputs.notaryFees,
     houseWorks: inputs.houseWorks,
     loanAmount: inputs.bankLoan,
-    grossYield: Number(d.grossYield),
-    netYield: Number(d.netYield),
+    grossYield: ratioOrNull(d.grossYield),
+    netYield: ratioOrNull(d.netYield),
     cashOnCash: d.cashOnCash === "N/A" ? 0 : Number(d.cashOnCash),
     bankRate: inputs.bankRate,
     bankLoanPeriod: inputs.bankLoanPeriod,
@@ -52,8 +53,8 @@ function propsFor(inputs: DealInputs): ChartsProps {
     managementRate: inputs.managementRate,
     capexRate: inputs.capexRate,
     exitYear: inputs.exitYear,
-    dscr: d.dscr === "∞" ? Infinity : Number(d.dscr),
-    grm: Number(d.grm),
+    dscr: ratioOrNull(d.dscr),
+    grm: ratioOrNull(d.grm),
     totalPrice: Number(d.totalPrice),
     currency: "EUR",
   };
@@ -153,6 +154,15 @@ describe("Charts", () => {
     for (const part of ["Rental cashflow", "Loan repaid", "Total profit"]) {
       expect(screen.getAllByText(part).length).toBeGreaterThan(0);
     }
+  });
+
+  it("names the ratios that do not exist instead of drawing them", () => {
+    const { unmount } = renderCharts();
+    expect(screen.queryByText(/^Not available for this deal/)).not.toBeInTheDocument();
+    unmount();
+
+    renderCharts({ ...DEAL_DEFAULTS, rent: 0 });
+    expect(screen.getByText("Not available for this deal: GRM")).toBeInTheDocument();
   });
 
   it("survives an all-cash deal, where DSCR is infinite", () => {

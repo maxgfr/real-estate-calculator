@@ -50,8 +50,9 @@ type ChartsProps = {
   notaryFees: number;
   houseWorks: number;
   loanAmount: number;
-  grossYield: number;
-  netYield: number;
+  /** `null`: the ratio does not exist for this deal. */
+  grossYield: number | null;
+  netYield: number | null;
   cashOnCash: number;
   bankRate: number;
   bankLoanPeriod: number;
@@ -67,8 +68,8 @@ type ChartsProps = {
   managementRate: number;
   capexRate: number;
   exitYear: number;
-  dscr: number;
-  grm: number;
+  dscr: number | null;
+  grm: number | null;
   totalPrice: number;
   currency: Currency;
 };
@@ -122,6 +123,7 @@ function makeFormatCurrencyFull(currency: Currency) {
 function ChartCard({
   title,
   info,
+  unavailable = [],
   children,
   bg,
   borderColor,
@@ -129,6 +131,8 @@ function ChartCard({
 }: {
   title: string;
   info?: string;
+  /** Ratios that this chart leaves out, because they do not exist for this deal. */
+  unavailable?: string[];
   children: React.ReactNode;
   bg: string;
   borderColor: string;
@@ -143,6 +147,11 @@ function ChartCard({
         {info && <Help about={title} text={info} />}
       </HStack>
       {children}
+      {unavailable.length > 0 && (
+        <Text fontSize="xs" color={titleColor}>
+          Not available for this deal: {unavailable.join(", ")}
+        </Text>
+      )}
     </Box>
   );
 }
@@ -233,14 +242,16 @@ function Charts(props: ChartsProps) {
     ].filter((d) => d.value > 0);
   }, [monthlyMortgage, monthlyCosts, annualPropertyTax, monthlyRent, vacancyRate, managementRate, capexRate]);
 
-  const yieldData = useMemo(
+  const yields = useMemo(
     () => [
-      { name: "Gross yield", value: Number(grossYield.toFixed(2)), fill: "#4299E1" },
-      { name: "Net yield", value: Number(netYield.toFixed(2)), fill: "#48BB78" },
-      { name: "Cash-on-cash", value: Number(cashOnCash.toFixed(2)), fill: "#ED8936" },
+      { name: "Gross yield", value: grossYield, fill: "#4299E1" },
+      { name: "Net yield", value: netYield, fill: "#48BB78" },
+      { name: "Cash-on-cash", value: cashOnCash, fill: "#ED8936" },
     ],
     [grossYield, netYield, cashOnCash]
   );
+  const yieldData = useMemo(() => yields.filter((y) => y.value !== null), [yields]);
+  const missingYields = yields.filter((y) => y.value === null).map((y) => y.name);
 
   const amortizationData = useMemo(
     () => computeAmortization(loanAmount, bankRate, bankLoanPeriod, monthlyMortgage),
@@ -422,6 +433,9 @@ function Charts(props: ChartsProps) {
     () => computeDealProfileScores(dscr, cashOnCash, netYield, grm),
     [dscr, cashOnCash, netYield, grm]
   );
+  const missingScores = ["DSCR", "Cash-on-Cash", "Net Yield", "GRM"].filter(
+    (metric) => !dealProfileData.some((axis) => axis.metric === metric)
+  );
 
   // Waterfall data
   const waterfallData = useMemo(
@@ -517,7 +531,7 @@ function Charts(props: ChartsProps) {
 
         {/* ROI & Yield Metrics */}
         <GridItem>
-          <ChartCard title="ROI & Yield Metrics (%)" info="Gross yield (before expenses), net yield (after expenses), and cash-on-cash return (annual cashflow / down payment). Negative values mean a loss." {...cardProps}>
+          <ChartCard title="ROI & Yield Metrics (%)" unavailable={missingYields} info="Gross yield (before expenses), net yield (after expenses), and cash-on-cash return (annual cashflow / down payment). Negative values mean a loss." {...cardProps}>
             <ResponsiveContainer width="100%" height={230}>
               <BarChart data={yieldData} layout="vertical" margin={{ left: 10, right: 20 }}>
                 <CartesianGrid strokeDasharray="3 3" stroke={gridStroke} />
@@ -592,7 +606,7 @@ function Charts(props: ChartsProps) {
         {/* Deal Profile Radar */}
         {dealProfileData.length > 0 && (
           <GridItem>
-            <ChartCard title="Deal Profile" info="Radar chart showing the deal's strengths and weaknesses across 4 key metrics. Each axis ranges from 0 (poor) to 100 (excellent). DSCR, Cash-on-Cash, Net Yield, and GRM (inverted — lower GRM = higher score)." {...cardProps}>
+            <ChartCard title="Deal Profile" unavailable={missingScores} info="Radar chart showing the deal's strengths and weaknesses across 4 key metrics. Each axis ranges from 0 (poor) to 100 (excellent). DSCR, Cash-on-Cash, Net Yield, and GRM (inverted — lower GRM = higher score)." {...cardProps}>
               <ResponsiveContainer width="100%" height={230}>
                 <RadarChart cx="50%" cy="50%" outerRadius="65%" data={dealProfileData}>
                   <PolarGrid stroke={gridStroke} />
