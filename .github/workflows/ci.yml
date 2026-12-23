@@ -78,6 +78,7 @@ jobs:
   docker:
     name: Docker Build & Push
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     needs: [lint, typecheck, test]
     permissions:
       contents: read
