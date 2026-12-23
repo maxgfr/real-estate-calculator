@@ -259,6 +259,18 @@ describe("calculator page", () => {
     expect(results.find((r) => r[0] === "OER")?.[1]).toBe("N/A");
   });
 
+  it("does not call a loss positive because the month rounds to 0", () => {
+    query = { ...query, bankRate: "3.875" };
+    const { unmount } = renderPage();
+    expect(rowValue("Annual cashflow")).toMatch(/^-6\s/);
+    expect(screen.getByText("⚠️ Negative")).toBeInTheDocument();
+    unmount();
+
+    query = { bankRate: "3.5" };
+    renderPage();
+    expect(screen.getByText("✨ Positive")).toBeInTheDocument();
+  });
+
   it("passes Infinity, not zero, to the charts when there is no mortgage", () => {
     query = { ...query, bankLoan: "0", bankRate: "0" };
     renderPage();

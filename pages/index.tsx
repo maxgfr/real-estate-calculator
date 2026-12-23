@@ -406,6 +406,9 @@ const Home: NextPage = () => {
   } = metrics;
 
   const breakevenYear = projections?.breakevenYear ?? null;
+  // Also decides whether the cashflow is called positive: a month that loses 50 cents
+  // rounds to 0, but the year beside it does not.
+  const annualCashflow = Math.round(cashflowExact * 12);
 
   // A new history entry, so the Back button also returns to the deal.
   const onReset = () => {
@@ -481,7 +484,7 @@ const Home: NextPage = () => {
         netMonthlyIncome: strip(netMonthlyIncome),
         netAnnualIncome: Math.round(netMonthlyIncomeExact * 12),
         cashflow: strip(cashflow) + 0,
-        annualCashflow: Math.round(cashflowExact * 12),
+        annualCashflow,
         breakEvenRent: breakEvenRent === 'N/A' ? 'N/A' : strip(breakEvenRent),
         grossYield,
         netYield,
@@ -679,7 +682,7 @@ const Home: NextPage = () => {
               <Tooltip label="Net monthly income − mortgage. Positive = the property pays for itself." fontSize="xs" placement="top" hasArrow>
                 <Box p={3} bg={bgRecap} borderRadius="lg" borderWidth="1px" borderColor={borderInput} textAlign="center" cursor="help">
                   <Text fontSize="xs" color={textLabel} fontWeight="bold">CASHFLOW</Text>
-                  <Text fontSize="lg" fontWeight="bold" color={Number(cashflow) >= 0 ? textCashflowPositive : textCashflowNegative}>
+                  <Text fontSize="lg" fontWeight="bold" color={annualCashflow >= 0 ? textCashflowPositive : textCashflowNegative}>
                     {formatCurrency(cashflow)}<Text as="span" fontSize="xs" color={textLabel}>/mo</Text>
                   </Text>
                 </Box>
@@ -713,11 +716,11 @@ const Home: NextPage = () => {
             {/* Cashflow - Highlighted */}
             <Box
               p={6}
-              bg={Number(cashflow) >= 0 ? bgCashflowPositive : bgCashflowNegative}
+              bg={annualCashflow >= 0 ? bgCashflowPositive : bgCashflowNegative}
               borderRadius="xl"
               borderWidth="2px"
               borderColor={
-                Number(cashflow) >= 0 ? borderCashflowPositive : borderCashflowNegative
+                annualCashflow >= 0 ? borderCashflowPositive : borderCashflowNegative
               }
             >
               <Stat>
@@ -730,15 +733,15 @@ const Home: NextPage = () => {
                 <StatNumber
                   fontSize={{ base: "3xl", md: "4xl" }}
                   color={
-                    Number(cashflow) >= 0 ? textCashflowPositive : textCashflowNegative
+                    annualCashflow >= 0 ? textCashflowPositive : textCashflowNegative
                   }
                   fontWeight="bold"
                 >
                   {formatCurrency(cashflow)}
                 </StatNumber>
                 <StatHelpText as="div">
-                  <Box>{Number(cashflow) >= 0 ? "✨ Positive" : "⚠️ Negative"}</Box>
-                  <Box fontSize="xs" mt={0.5}>Annual: {formatCurrency(String(Math.round(cashflowExact * 12)))}</Box>
+                  <Box>{annualCashflow >= 0 ? "✨ Positive" : "⚠️ Negative"}</Box>
+                  <Box fontSize="xs" mt={0.5}>Annual: {formatCurrency(String(annualCashflow))}</Box>
                 </StatHelpText>
               </Stat>
             </Box>
@@ -804,13 +807,13 @@ const Home: NextPage = () => {
                 <FlexRow
                   label="Monthly cashflow"
                   value={formatCurrency(cashflow)}
-                  color={Number(cashflow) >= 0 ? textCashflowPositive : textCashflowNegative}
+                  color={annualCashflow >= 0 ? textCashflowPositive : textCashflowNegative}
                   tooltip="Net monthly income − monthly mortgage payment. Positive means the property pays for itself."
                 />
                 <FlexRow
                   label="Annual cashflow"
-                  value={formatCurrency(String(Math.round(cashflowExact * 12)))}
-                  color={Number(cashflow) >= 0 ? textCashflowPositive : textCashflowNegative}
+                  value={formatCurrency(String(annualCashflow))}
+                  color={annualCashflow >= 0 ? textCashflowPositive : textCashflowNegative}
                   tooltip="Monthly cashflow × 12. Total gain or loss per year after all costs and mortgage."
                 />
                 <FlexRow label="Break-even rent" value={breakEvenRent === 'N/A' ? 'N/A' : formatCurrency(breakEvenRent)} tooltip="Minimum monthly rent to reach zero cashflow: (costs + tax/12 + mortgage) / ((1 − vacancy%) × (1 − mgmt%) − capex%). Accounts for vacancy, management fees, and CapEx reserve. N/A when these take the whole rent: no rent is then enough." />
