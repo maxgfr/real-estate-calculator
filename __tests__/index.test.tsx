@@ -220,6 +220,14 @@ describe("calculator page", () => {
     });
   });
 
+  it("shows no return on a deal financed to the last cent", () => {
+    query = { ...query, housingPrice: "150000.50", notaryFees: "0", bankLoan: "150000.50" };
+    renderPage();
+    expect(rowValue("Cash-on-cash return")).toBe("N/A");
+    expect(rowValue("ROI")).toBe("N/A");
+    expect(lastChartProps().downPayment).toBe(0);
+  });
+
   it("passes Infinity, not zero, to the charts when there is no mortgage", () => {
     query = { ...query, bankLoan: "0", bankRate: "0" };
     renderPage();

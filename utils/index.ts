@@ -102,10 +102,11 @@ export const getYield = (
 
 export const getDownPayment = (
   loanAmount: string | number,
-  totalCost: string | number
+  totalCost: string | number,
+  decimal = 0
 ): string => {
   const downPayment = Number(totalCost) - Number(loanAmount);
-  return isNaN(downPayment) ? "0" : downPayment.toFixed(0);
+  return isNaN(downPayment) ? "0" : downPayment.toFixed(decimal);
 };
 
 export const getTotalOperationCost = (

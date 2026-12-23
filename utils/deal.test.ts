@@ -125,6 +125,29 @@ describe('analyzeDeal on an over-financed purchase', () => {
   });
 });
 
+describe('analyzeDeal with amounts to the cent', () => {
+  it('finds no equity in a deal financed to the last cent', () => {
+    const d = analyzeDeal({ ...DEAL_DEFAULTS, housingPrice: 150000.5, notaryFees: 0, bankLoan: 150000.5 });
+    expect(Number(d.downPayment)).toBe(0);
+    expect(d.cashOnCash).toBe('N/A');
+    expect(d.exitScenario?.roi).toBe('N/A');
+    expect(d.exitScenario?.annualizedRoi).toBe('N/A');
+  });
+
+  it('does not make equity out of binary fractions', () => {
+    // 0.1 + 0.2 - 0.3 is 5.6e-17, which is more than zero.
+    const d = analyzeDeal({ ...DEAL_DEFAULTS, housingPrice: 0.1, notaryFees: 0.2, bankLoan: 0.3 });
+    expect(d.downPaymentExact).toBe(0);
+    expect(d.cashOnCash).toBe('N/A');
+  });
+
+  it('measures the return on the exact down payment', () => {
+    const d = analyzeDeal({ ...DEAL_DEFAULTS, housingPrice: 10000.4, notaryFees: 0, bankLoan: 10000 });
+    expect(d.downPaymentExact).toBe(0.4);
+    expect(d.cashOnCash).toBe(getCashOnCash(d.cashflowExact * 12, 0.4));
+  });
+});
+
 describe('analyzeDeal edge cases', () => {
   it('returns null projections without a loan period', () => {
     expect(analyzeDeal({ ...DEAL_DEFAULTS, bankLoanPeriod: 0 }).projections).toBeNull();

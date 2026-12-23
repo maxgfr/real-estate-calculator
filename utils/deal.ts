@@ -116,6 +116,9 @@ export type DealProjections = {
 } | null;
 
 export type DealAnalysis = {
+  /** To the cent, for every calculation. The strings below are rounded for display. */
+  totalPriceExact: number;
+  downPaymentExact: number;
   totalPrice: string;
   downPayment: string;
   monthlyMortgageExact: number;
@@ -152,8 +155,10 @@ export function analyzeDeal(inputs: DealInputs): DealAnalysis {
     managementRate, capexRate, vacancyRate, rentIncreaseRate, expenseInflationRate,
   } = inputs;
 
-  const totalPrice = getTotalPurchasePrice(housingPrice, notaryFees, houseWorks);
-  const downPayment = getDownPayment(bankLoan, totalPrice);
+  // To the cent: rounded to a whole unit, a deal financed to the last cent shows a
+  // down payment of 1, and every return on it runs into the millions of percent.
+  const totalPriceExact = Number(getTotalPurchasePrice(housingPrice, notaryFees, houseWorks, 2));
+  const downPaymentExact = Number(getDownPayment(bankLoan, housingPrice + notaryFees + houseWorks, 2));
   const propertyBaseValue = housingPrice + houseWorks;
 
   // Full precision for every calculation; the rounded string is display-only.
@@ -174,26 +179,28 @@ export function analyzeDeal(inputs: DealInputs): DealAnalysis {
   const netMonthlyIncomeExact = isNaN(income.netIncome) ? 0 : income.netIncome;
   const cashflowExact = netMonthlyIncomeExact - monthlyMortgageExact;
 
-  const netYield = getYield(netMonthlyIncomeExact * 12, totalPrice);
-  const cashOnCash = getCashOnCash(cashflowExact * 12, downPayment);
+  const netYield = getYield(netMonthlyIncomeExact * 12, totalPriceExact);
+  const cashOnCash = getCashOnCash(cashflowExact * 12, downPaymentExact);
   const noi = String(income.noi * 12);
   const dscr = getDSCR(income.noi, monthlyMortgageExact);
   const grm = getGRM(housingPrice, rent * 12);
 
   return {
-    totalPrice,
-    downPayment,
+    totalPriceExact,
+    downPaymentExact,
+    totalPrice: getTotalPurchasePrice(housingPrice, notaryFees, houseWorks),
+    downPayment: downPaymentExact.toFixed(0),
     monthlyMortgageExact,
     monthlyMortgagePayment: Math.round(monthlyMortgageExact).toFixed(0),
     totalMortgageInterest,
     totalMortgageCost: getTotalMortgageCost(bankLoan, totalMortgageInterest),
-    totalOperationCost: getTotalOperationCost(totalPrice, totalMortgageInterest),
+    totalOperationCost: getTotalOperationCost(totalPriceExact, totalMortgageInterest),
     income,
     netMonthlyIncomeExact,
     netMonthlyIncome: netMonthlyIncomeExact.toFixed(0),
     cashflowExact,
     cashflow: Number.isNaN(cashflowExact) ? "0" : cashflowExact.toFixed(0),
-    grossYield: getYield(rent * 12, totalPrice),
+    grossYield: getYield(rent * 12, totalPriceExact),
     netYield,
     cashOnCash,
     breakEvenRent: getBreakEvenRent(monthlyCosts, propertyTax, monthlyMortgageExact, vacancyRate, managementRate, capexRate),
@@ -210,15 +217,15 @@ export function analyzeDeal(inputs: DealInputs): DealAnalysis {
       Number(netYield),
       Number(grm)
     ),
-    projections: computeProjections(inputs, operating, escalation, monthlyMortgageExact, Number(downPayment)),
+    projections: computeProjections(inputs, operating, escalation, monthlyMortgageExact, downPaymentExact),
     exitScenario: computeExitScenario(
       exitYear, housingPrice, houseWorks, appreciationRate, bankLoan, bankRate, bankLoanPeriod,
-      monthlyMortgageExact, Number(downPayment), rent, monthlyCosts, propertyTax,
+      monthlyMortgageExact, downPaymentExact, rent, monthlyCosts, propertyTax,
       vacancyRate, managementRate, rentIncreaseRate, expenseInflationRate, capexRate
     ),
     stressScenarios: computeStressScenarios(
       rent, monthlyCosts, propertyTax, vacancyRate, monthlyMortgageExact, rentIncreaseRate,
-      bankLoanPeriod, expenseInflationRate, managementRate, capexRate, Number(downPayment),
+      bankLoanPeriod, expenseInflationRate, managementRate, capexRate, downPaymentExact,
       propertyBaseValue, appreciationRate
     ),
   };

@@ -74,8 +74,8 @@ function summarize(inputs: DealInputs) {
       price: inputs.housingPrice,
       closingCosts: inputs.notaryFees,
       renovation: inputs.houseWorks,
-      totalInvestment: Number(d.totalPrice),
-      downPayment: Number(d.downPayment),
+      totalInvestment: d.totalPriceExact,
+      downPayment: d.downPaymentExact,
       ltvPercent: Number(d.ltv),
     },
     mortgage: {
@@ -144,7 +144,7 @@ server.registerTool(
   async (inputs) => {
     const p = inputs as DealInputs;
     const d = analyzeDeal(p);
-    const dp = Number(d.downPayment);
+    const dp = d.downPaymentExact;
     const base = p.housingPrice + p.houseWorks;
     const args = [
       dp, p.rent, p.monthlyCosts, p.propertyTax, p.vacancyRate, d.monthlyMortgageExact,
@@ -192,7 +192,7 @@ server.registerTool(
       scenario: d.exitScenario,
       annualizedRoiByExitYear: computeROIByExitYear(
         p.housingPrice, p.houseWorks, p.appreciationRate, p.bankLoan, p.bankRate, p.bankLoanPeriod,
-        d.monthlyMortgageExact, Number(d.downPayment), p.rent, p.monthlyCosts, p.propertyTax,
+        d.monthlyMortgageExact, d.downPaymentExact, p.rent, p.monthlyCosts, p.propertyTax,
         p.vacancyRate, p.managementRate, p.rentIncreaseRate, p.expenseInflationRate, p.capexRate
       ),
       caveats: MODEL_CAVEATS,
@@ -221,7 +221,7 @@ server.registerTool(
       })),
       rentSensitivity: computeRentSensitivity(
         p.rent, p.monthlyCosts, p.propertyTax, p.vacancyRate, d.monthlyMortgageExact,
-        Number(d.totalPrice), p.managementRate, p.capexRate
+        d.totalPriceExact, p.managementRate, p.capexRate
       ),
       rateSensitivity: computeRateSensitivity(
         p.rent, p.monthlyCosts, p.propertyTax, p.vacancyRate, p.managementRate, p.capexRate,
@@ -255,8 +255,8 @@ server.registerTool(
       const d = analyzeDeal(inputs);
       return {
         label,
-        totalInvestment: Number(d.totalPrice),
-        downPayment: Number(d.downPayment),
+        totalInvestment: d.totalPriceExact,
+        downPayment: d.downPaymentExact,
         monthlyCashflow: Math.round(d.cashflowExact),
         annualCashflow: Math.round(d.cashflowExact * 12),
         grossYieldPercent: Number(d.grossYield),

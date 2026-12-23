@@ -375,6 +375,8 @@ const Home: NextPage = () => {
   const metrics = useMemo(() => analyzeDeal(inputs), [inputs]);
 
   const {
+    totalPriceExact,
+    downPaymentExact,
     totalPrice,
     downPayment,
     monthlyMortgageExact,
@@ -438,7 +440,7 @@ const Home: NextPage = () => {
         monthlyCosts: inputs.monthlyCosts,
         annualPropertyTax: inputs.propertyTax,
         vacancyRate: inputs.vacancyRate,
-        downPayment: Number(downPayment),
+        downPayment: downPaymentExact,
         appreciationRate: inputs.appreciationRate,
         rentIncreaseRate: inputs.rentIncreaseRate,
         expenseInflationRate: inputs.expenseInflationRate,
@@ -447,10 +449,10 @@ const Home: NextPage = () => {
         exitYear: inputs.exitYear,
         dscr: dscr === "∞" ? Infinity : Number(dscr),
         grm: Number(grm),
-        totalPrice: Number(totalPrice),
+        totalPrice: totalPriceExact,
         currency,
       }),
-      [inputs, grossYield, netYield, cashOnCash, monthlyMortgageExact, downPayment, dscr, grm, totalPrice, currency]
+      [inputs, grossYield, netYield, cashOnCash, monthlyMortgageExact, downPaymentExact, dscr, grm, totalPriceExact, currency]
     )
   );
 
@@ -467,8 +469,8 @@ const Home: NextPage = () => {
     const sheets = buildExportSheets(
       inputs,
       {
-        totalPrice: strip(totalPrice),
-        downPayment: strip(downPayment),
+        totalPrice: totalPriceExact,
+        downPayment: downPaymentExact,
         ltv,
         monthlyMortgagePayment: strip(monthlyMortgagePayment),
         totalMortgageCost: strip(totalMortgageCost),
