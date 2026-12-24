@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Rentabilité locative : calcul du cashflow et du rendement</title>
+<meta name="description" content="Entrez le prix, le prêt et le loyer d’un bien : cashflow mensuel, rendement brut et net, revente et scénarios, avant impôt. Gratuit, avec export Excel.">
+<link rel="canonical" href="https://real-estate-calculator.maxgfr.fr/fr/">
+<link rel="alternate" hreflang="en" href="https://real-estate-calculator.maxgfr.fr/">
+<link rel="alternate" hreflang="fr" href="https://real-estate-calculator.maxgfr.fr/fr/">
+<link rel="alternate" hreflang="x-default" href="https://real-estate-calculator.maxgfr.fr/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Real Estate ROI Calculator">
+<meta property="og:title" content="Rentabilité locative : calcul du cashflow et du rendement">
+<meta property="og:description" content="Entrez le prix, le prêt et le loyer d’un bien : cashflow mensuel, rendement brut et net, revente et scénarios, avant impôt. Gratuit, avec export Excel.">
+<meta property="og:url" content="https://real-estate-calculator.maxgfr.fr/fr/">
+<meta property="og:image" content="https://real-estate-calculator.maxgfr.fr/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="fr_FR">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Real Estate ROI Calculator","url":"https://real-estate-calculator.maxgfr.fr/","description":"Entrez le prix, le prêt et le loyer d’un bien : cashflow mensuel, rendement brut et net, revente et scénarios, avant impôt. Gratuit, avec export Excel.","image":"https://real-estate-calculator.maxgfr.fr/og.png","applicationCategory":"FinanceApplication","operatingSystem":"Any","inLanguage":["en"],"isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"},"sameAs":"https://github.com/maxgfr/real-estate-calculator","author":{"@type":"Person","name":"Maxime Golfier","url":"https://maxgfr.fr/"}}</script>
+<link rel="icon" href="../icon.svg">
+<style>
+:root{color-scheme:light dark;--accent:#2b6cb0;--bg:#fff;--fg:#17181c;--soft:#5a5d66;--line:#e3e4e8}
+@media (prefers-color-scheme:dark){:root{--accent:color-mix(in oklab,#2b6cb0 45%,#fff);--bg:#121317;--fg:#eceded;--soft:#a5a8b1;--line:#2b2d34}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:1.0625rem/1.6 system-ui,sans-serif}
+main,header,footer{max-width:42rem;margin:0 auto;padding:0 1.25rem}header{display:flex;align-items:center;gap:.75rem;padding-top:2rem}
+header img{width:2.5rem;height:2.5rem;border-radius:.5rem}header a.name{color:inherit;font-weight:600;text-decoration:none}header a.lang{margin-left:auto}
+h1{font-size:clamp(1.75rem,1.3rem + 2vw,2.5rem);line-height:1.15;letter-spacing:-.02em;margin:2.5rem 0 1rem;text-wrap:balance}
+h2{font-size:1.25rem;line-height:1.3;margin:2.5rem 0 .5rem}h3{font-size:1.0625rem;margin:1.25rem 0 .25rem}p{margin:.5rem 0;text-wrap:pretty}ul{padding-left:1.25rem}li{margin:.25rem 0}
+a{color:var(--accent);text-underline-offset:.2em}a:focus-visible{outline:3px solid var(--accent);outline-offset:3px;border-radius:.25rem}
+a.open{display:inline-block;margin:1.25rem 0;padding:.75rem 1.25rem;border-radius:.625rem;background:var(--accent);color:var(--bg);font-weight:600;text-decoration:none}
+footer{margin-top:3rem;padding-top:1.25rem;padding-bottom:3rem;border-top:1px solid var(--line);color:var(--soft)}
+code{font-size:.9em;overflow-wrap:anywhere}
+</style>
+</head>
+<body>
+<header><img src="../icon.svg" alt="" width="40" height="40"><a class="name" href="../">Real Estate ROI Calculator</a><a class="lang" hreflang="en" lang="en" href="../">In English</a></header>
+<main>
+<h1>Calculer la rentabilité d’un investissement locatif</h1>
+<p>Ce calculateur répond à une question : une fois le prêt, les charges et la vacance payés, combien reste-t-il chaque mois ? Vous saisissez les chiffres du bien et les résultats changent pendant la frappe.</p>
+<p>Il est gratuit et sans inscription. L’interface est en anglais ; les montants s’affichent en euros par défaut, et le mode d’emploi ci-dessous traduit les champs utiles.</p>
+<p><a class="open" href="../">Ouvrir le calculateur (en anglais)</a></p>
+<h2>Les chiffres à préparer</h2>
+<ul>
+<li>Le prix d’achat (Purchase price), les frais de notaire et d’agence (Closing costs), les travaux (Renovation budget).</li>
+<li>Le montant du prêt (Loan amount), son taux (Interest rate) et sa durée (Loan term).</li>
+<li>Le loyer (Monthly rent), la taxe foncière (Annual property tax) et les charges du mois, assurance et copropriété comprises (Monthly fixed costs).</li>
+<li>La vacance (Vacancy rate), les frais de gestion (Management fees) et une réserve pour les gros travaux (CapEx reserve).</li>
+</ul>
+<h2>Un exemple</h2>
+<p>C’est celui qui s’affiche à l’ouverture. Un appartement à 150 000 €, 12 000 € de frais, 120 000 € empruntés à 3,5 % sur 25 ans, loué 900 € par mois. La mensualité est de 601 €. Le rendement brut est de 6,67 %, le rendement net de 4,63 %, et il reste 24 € par mois.</p>
+<p>Le net tient compte de 5 % de vacance, de 3 % de réserve, de 120 € de charges mensuelles et de 1 000 € de taxe foncière. Le loyer qui équilibre l’opération est de 874 €.</p>
+<h2>Aller plus loin</h2>
+<p>La page projette l’opération année par année : capital remboursé, cashflow cumulé, gain en cas de revente l’année de votre choix. Trois scénarios, optimiste, moyen et pessimiste, font varier la vacance, la hausse des loyers et celle des charges. Dix-huit graphiques suivent, et l’export Excel reprend les calculs.</p>
+<h2>Ce que le calcul laisse de côté</h2>
+<p>Tout est avant impôt. Le micro-foncier, le régime réel, le LMNP, les prélèvements sociaux et l’impôt sur la plus-value ne sont pas modélisés. L’assurance emprunteur, les frais de dossier et la garantie du prêt non plus : ajoutez-les aux charges ou aux frais d’achat si vous voulez en tenir compte. Le résultat aide à comparer des biens ; il ne remplace pas l’avis d’un professionnel.</p>
+<h2>Vos chiffres</h2>
+<p>Les calculs se font dans votre navigateur, qui garde aussi votre dernière saisie. Les valeurs sont inscrites dans l’adresse de la page : copiez le lien pour partager une simulation, en sachant que toute personne qui l’a voit vos chiffres.</p>
+<h2>Questions</h2>
+<h3>Quelle différence entre rendement brut et net ?</h3>
+<p>Le brut divise un an de loyer par le coût total du bien. Le net retire d’abord la vacance, les charges, la gestion, la réserve et la taxe foncière. Aucun des deux ne compte le prêt.</p>
+<h3>Qu’est-ce que le DSCR ?</h3>
+<p>Le rapport entre ce que rapporte le bien et la mensualité du prêt. Au-dessus de 1, le loyer couvre l’emprunt.</p>
+<h3>Puis-je écrire 3,5 avec une virgule ?</h3>
+<p>Oui. La virgule et le point sont acceptés, comme les espaces dans 150 000.</p>
+</main>
+<footer>
+<p><a href="https://github.com/maxgfr/real-estate-calculator">Code source sur GitHub</a>. Fait par <a href="https://maxgfr.fr/">Maxime Golfier</a>.</p>
+<p>Autres apps : <a href="https://crible.maxgfr.fr/">crible</a>, <a href="https://csv-ai-analyzer.maxgfr.fr/">CSV AI Analyzer</a>.</p>
+</footer>
+</body>
+</html>

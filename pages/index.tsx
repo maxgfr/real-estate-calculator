@@ -29,6 +29,7 @@ import {
   HStack,
   IconButton,
   Input,
+  Link,
   Menu,
   MenuButton,
   MenuItem,
@@ -563,6 +564,9 @@ const Home: NextPage = () => {
         <title>{TITLE}</title>
         <meta name="description" content={DESCRIPTION} />
         <link rel="canonical" href={SITE} />
+        <link rel="alternate" hrefLang="en" href={SITE} />
+        <link rel="alternate" hrefLang="fr" href={`${SITE}fr/`} />
+        <link rel="alternate" hrefLang="x-default" href={SITE} />
 
         {/* Favicon and Icons */}
         <link rel="icon" type="image/svg+xml" href={`${basePath}/favicon.svg`} />
@@ -1087,6 +1091,14 @@ const Home: NextPage = () => {
       </Grid>
 
       <Charts {...chartProps} />
+
+      <Text as="footer" mt={10} fontSize="sm" textAlign="center" color={textLabel}>
+        <Link href={`${basePath}/fr/`} hrefLang="fr" lang="fr" textDecoration="underline">Français</Link>
+        {" · Related: "}
+        <Link href="https://crible.maxgfr.fr/" textDecoration="underline">crible</Link>
+        {", "}
+        <Link href="https://csv-ai-analyzer.maxgfr.fr/" textDecoration="underline">CSV AI Analyzer</Link>
+      </Text>
     </Box>
   );
 };

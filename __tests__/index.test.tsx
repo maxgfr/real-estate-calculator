@@ -107,6 +107,12 @@ describe("calculator page", () => {
     expect(pushed.managementRateUnit).toBe("percent");
   });
 
+  it("links to the French page from its footer", () => {
+    renderPage();
+    const footer = within(screen.getByRole("contentinfo"));
+    expect(footer.getByRole("link", { name: "Français" })).toHaveAttribute("href", "/fr/");
+  });
+
   it("hydrates its state from URL query params", () => {
     query = { ...query, housingPrice: "300000", rent: "2000", currency: "USD" };
     renderPage();
