@@ -350,6 +350,13 @@ describe('computeExitScenario', () => {
     expect(result.roi).toBe('N/A');
   });
 
+  it('should take the ROI from the profit to the cent, not from rounded amounts', () => {
+    // Sold for what it cost, no rent, no interest: nothing gained on the 0.50 put in
+    const result = computeExitScenario(1, 120000.5, 0, 0, 120000, 0, 25, 400, 0.5, 0, 0, 0, 0, 0, 0, 0);
+    expect(result?.roi).toBe('0.0');
+    expect(result?.annualizedRoi).toBe('0.0');
+  });
+
   it('should compute annualized ROI as CAGR of total return', () => {
     const result = computeExitScenario(10, 150000, 0, 3, 150000, 3.5, 20, 870, 12000, 750, 150, 1000, 5, 0, 0, 2);
     expect(result).not.toBeNull();

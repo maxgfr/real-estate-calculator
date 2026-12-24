@@ -263,13 +263,13 @@ export function computeExitScenario(
   if (exitYear <= 0 || loanAmount < 0) return null;
 
   const baseValue = housingPrice + houseWorks;
-  const salePrice = Math.round(baseValue * Math.pow(1 + appreciationRate / 100, exitYear));
+  const exactSalePrice = baseValue * Math.pow(1 + appreciationRate / 100, exitYear);
+  const salePrice = Math.round(exactSalePrice);
   const capitalGain = salePrice - baseValue;
   const sellingCosts = Math.round(salePrice * (sellingCostRate / 100));
 
-  const remainingBalance = Math.round(
-    remainingBalanceAfter(loanAmount, bankRate, bankLoanPeriod, monthlyMortgage, exitYear)
-  );
+  const exactBalance = remainingBalanceAfter(loanAmount, bankRate, bankLoanPeriod, monthlyMortgage, exitYear);
+  const remainingBalance = Math.round(exactBalance);
   const equityPaid = loanAmount - remainingBalance;
 
   const base: OperatingInputs = {
@@ -289,13 +289,18 @@ export function computeExitScenario(
   // Returns are expressed against the equity actually put in. With a
   // non-positive down payment (loan >= total cost) there is none, and dividing
   // by it silently flips the sign of every figure below.
+  // They take the profit before the rounding above, which on a small down payment
+  // makes hundreds of percent.
   const dp = downPayment;
-  const roi = dp <= 0 ? 'N/A' : ((totalProfit / dp) * 100).toFixed(1);
+  // To the cent, and `+ 0`: what floating point leaves of a zero is not a "-0.0" return.
+  const exactProfit =
+    Math.round((cumulativeCF + exactSalePrice * (1 - sellingCostRate / 100) - exactBalance) * 100) / 100 + 0;
+  const roi = dp <= 0 ? 'N/A' : ((exactProfit / dp) * 100).toFixed(1);
   const annualizedRoi = dp <= 0 || exitYear === 0
     ? 'N/A'
-    : totalProfit / dp <= -1
+    : exactProfit / dp <= -1
       ? 'N/A'
-      : ((Math.pow(1 + totalProfit / dp, 1 / exitYear) - 1) * 100).toFixed(1);
+      : ((Math.pow(1 + exactProfit / dp, 1 / exitYear) - 1) * 100).toFixed(1);
 
   return {
     salePrice,
