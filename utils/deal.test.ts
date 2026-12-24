@@ -184,3 +184,29 @@ describe('analyzeDeal edge cases', () => {
     }
   });
 });
+
+describe('payback of a deal that comes back exactly to zero', () => {
+  const free = {
+    ...DEAL_DEFAULTS, notaryFees: 0, bankRate: 0, propertyTax: 0, monthlyCosts: 0, managementRate: 0,
+    vacancyRate: 0, capexRate: 0, rentIncreaseRate: 0, expenseInflationRate: 0,
+  };
+
+  it('counts the year the rents have paid the purchase back', () => {
+    // 480 rents of 500 = 240000
+    const d = analyzeDeal({ ...free, housingPrice: 240000, bankLoan: 200000, bankLoanPeriod: 40, rent: 500 });
+    expect(d.projections?.breakevenYear).toBe(40);
+  });
+
+  it('is the same with the management fee in months or in percent', () => {
+    // 2 months of 1200 a year leave 1000 a month, the payment; the page keeps 8 decimals
+    for (const managementRate of [200 / 12, 16.66666667]) {
+      const d = analyzeDeal({ ...free, housingPrice: 300000, bankLoan: 300000, bankLoanPeriod: 25, rent: 1200, managementRate });
+      expect(d.projections?.breakevenYear).toBe(0);
+    }
+  });
+
+  it('still tells a loss of one cent from none', () => {
+    const d = analyzeDeal({ ...free, housingPrice: 240000.01, bankLoan: 200000, bankLoanPeriod: 40, rent: 500 });
+    expect(d.projections?.breakevenYear).toBeNull();
+  });
+});

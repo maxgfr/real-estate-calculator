@@ -239,11 +239,14 @@ export function remainingBalanceAfter(
  *
  * Takes unrounded values on purpose: scanning a rounded series reports
  * break-even a year early whenever the true cumulative is a small negative.
+ * Less than half a cent is no debt, though: it is what the payment, kept to 10
+ * decimals, leaves over hundreds of months of a deal that comes back to zero.
  */
 export function firstBreakevenYear(cumulative: number[]): number | null {
-  if (cumulative.length === 0 || cumulative[cumulative.length - 1] < 0) return null;
+  const paidBack = (cash: number) => cash > -0.005;
+  if (cumulative.length === 0 || !paidBack(cumulative[cumulative.length - 1])) return null;
 
   let year = cumulative.length - 1;
-  while (year > 0 && cumulative[year - 1] >= 0) year--;
+  while (year > 0 && paidBack(cumulative[year - 1])) year--;
   return year;
 }
