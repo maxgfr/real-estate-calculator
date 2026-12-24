@@ -209,6 +209,13 @@ describe('getBreakEvenRent', () => {
     expect(result).toBe('N/A');
   });
 
+  it('should return N/A when vacancy and reserve take exactly the whole rent', () => {
+    // 1 - 0.97 - 0.03 is 2e-17 in floating point, not 0
+    expect(getBreakEvenRent(120, 1000, 600, 97, 0, 3)).toBe('N/A');
+    // 0.05 % of the rent is left: a rent does break even
+    expect(getBreakEvenRent(0, 0, 1, 97, 0, 2.95)).toBe('2000');
+  });
+
   it('should handle zero costs', () => {
     // only mortgage, no vacancy: break-even = mortgage payment
     const result = getBreakEvenRent('0', '0', '870', '0');

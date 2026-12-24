@@ -150,7 +150,8 @@ export const getBreakEvenRent = (
   const capexFactor = Number(capexRatePercent) / 100;
   const denominator = vacancyFactor * mgmtFactor - capexFactor;
   // Every unit of rent goes to vacancy, fees and reserve: no rent covers the costs.
-  if (denominator <= 0) return 'N/A';
+  // The margin is what floating point leaves of a zero (1 - 0.97 - 0.03 = 2e-17).
+  if (denominator < 1e-9) return 'N/A';
   const rent =
     (Number(monthlyCosts) +
       Number(annualPropertyTax) / 12 +
