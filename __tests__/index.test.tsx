@@ -313,5 +313,10 @@ describe("calculator page", () => {
     expect(within(dialog).getByText("Formulas")).toBeInTheDocument();
     // A loan may end part-way through a year: its last payments count.
     expect(dialog).toHaveTextContent("Mortgage = Monthly payment x Payments due in yr Y / 12");
+    // The selling costs come out of the profit of a sale.
+    expect(dialog).toHaveTextContent("Selling costs = Sale price x Selling costs % / 100");
+    expect(dialog).toHaveTextContent(
+      "Total profit = Cumulative cashflow + Sale price - Selling costs - Remaining balance"
+    );
   });
 });

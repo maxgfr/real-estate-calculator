@@ -1273,7 +1273,7 @@ const formulas = [
   },
   {
     title: "Exit Scenario (Sale Simulation)",
-    formula: "Sale price = (Purchase price + Renovation) x (1 + Appreciation)^N\nRemaining balance = Outstanding loan at year N\nCapital gain = Sale price - Purchase price - Renovation\nTotal profit = Cumulative cashflow + Sale price - Remaining balance\nROI = Total profit / Down payment x 100\nAnnualized ROI = ((1 + ROI/100)^(1/N) - 1) x 100",
+    formula: "Sale price = (Purchase price + Renovation) x (1 + Appreciation)^N\nSelling costs = Sale price x Selling costs % / 100\nRemaining balance = Outstanding loan at year N\nCapital gain = Sale price - Purchase price - Renovation\nTotal profit = Cumulative cashflow + Sale price - Selling costs - Remaining balance\nROI = Total profit / Down payment x 100\nAnnualized ROI = ((1 + ROI/100)^(1/N) - 1) x 100",
     note: "Simulates selling the property at a chosen year. Accounts for all cashflows, loan paydown, appreciation and selling costs.",
   },
   {
