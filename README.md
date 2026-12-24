@@ -4,6 +4,8 @@
 
 **Calculate rental property ROI, cashflow, and yield in seconds.** Make smarter real estate investment decisions with our free calculator — pre-filled with realistic defaults so you can start immediately.
 
+[![Demo: the price of a flat, the loan and the rent are typed in, the money left each month appears, then charts show what changes if rates go up or years are bad](docs/demo.webp)](https://real-estate-calculator.maxgfr.fr/)
+
 **[Open the calculator](https://real-estate-calculator.maxgfr.fr/)**
 
 ## Features
