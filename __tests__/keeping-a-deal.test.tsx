@@ -127,6 +127,20 @@ it("opens the last deal when the address holds none, and leaves a link alone", a
   expect(field(/^Purchase price/).value).toBe("111000");
 });
 
+it("keeps the last deal when a field changes before the address shows it", async () => {
+  const first = open({ housingPrice: "111000" });
+  fireEvent.change(field(/^Purchase price/), { target: { value: "345678" } });
+  first.unmount();
+
+  query = {};
+  asked = [];
+  render(<ChakraProvider><Home /></ChakraProvider>);
+  fireEvent.change(field(/^Monthly rent/), { target: { value: "1100" } });
+  reportAll();
+  expect(query).toMatchObject({ housingPrice: "345678", rent: "1100" });
+  expect(field(/^Purchase price/).value).toBe("345678");
+});
+
 it("comes back to the rate entered after an arrow up and an arrow down", () => {
   open({ bankRate: "3.865" });
   fireEvent.keyDown(field(/^Interest rate/), { key: "ArrowUp" });

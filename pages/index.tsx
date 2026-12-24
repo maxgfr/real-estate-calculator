@@ -343,8 +343,14 @@ const Home: NextPage = () => {
   useEffect(() => {
     if (!router.isReady) return;
     if (Object.keys(router.query).length === 0) {
+      // Shown now, not when the router reports it: a change made in between is
+      // saved with the rest of the deal, which would still be the defaults.
+      const last = dealFromQuery(recallDeal());
+      setState(last.state);
+      setCurrency(last.currency);
+      setManagementRateUnit(last.unit);
       void router.replace(
-        { query: queryFromDeal(dealFromQuery(recallDeal())) },
+        { query: queryFromDeal(last) },
         undefined,
         { shallow: true }
       );
