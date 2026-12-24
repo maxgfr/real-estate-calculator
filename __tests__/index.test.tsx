@@ -287,7 +287,7 @@ describe("calculator page", () => {
   it("does not call a loss positive because the month rounds to 0", () => {
     query = { ...query, bankRate: "3.875" };
     const { unmount } = renderPage();
-    expect(rowValue("Annual cashflow")).toMatch(/^-6\s/);
+    expect(rowValue("Annual cashflow")).toBe("-€6");
     expect(screen.getByText("⚠️ Negative")).toBeInTheDocument();
     unmount();
 

@@ -205,7 +205,7 @@ it("prints a rounded-away loss as 0, not -0", () => {
     housingPrice: "12003.6", notaryFees: "0", bankLoan: "12003.6", bankRate: "0", bankLoanPeriod: "1", rent: "1000",
     propertyTax: "0", monthlyCosts: "0", vacancyRate: "0", capexRate: "0",
   });
-  expect(screen.getByText("Monthly cashflow", { selector: "p" }).parentElement?.parentElement?.textContent).toMatch(/cashflow0/);
+  expect(screen.getByText("Monthly cashflow", { selector: "p" }).parentElement?.parentElement?.textContent).toMatch(/cashflow€0/);
 });
 
 it("says next to the results what they leave out", () => {

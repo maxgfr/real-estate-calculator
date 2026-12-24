@@ -76,7 +76,7 @@ type ChartsProps = {
 };
 
 const CURRENCY_LOCALE: Record<Currency, string> = {
-  EUR: "fr-FR",
+  EUR: "en-IE",
   USD: "en-US",
   GBP: "en-GB",
   CHF: "de-CH",

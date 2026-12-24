@@ -206,7 +206,7 @@ const CURRENCIES: { code: Currency; label: string; symbol: string }[] = [
 ];
 
 const CURRENCY_LOCALE: Record<Currency, string> = {
-  EUR: "fr-FR",
+  EUR: "en-IE",
   USD: "en-US",
   GBP: "en-GB",
   CHF: "de-CH",
@@ -214,7 +214,7 @@ const CURRENCY_LOCALE: Record<Currency, string> = {
 };
 
 const makeFormatCurrency = (currency: Currency) => (value: string): string =>
-  // + 0: a rounded-away loss is "-0", which would print as "-0 €".
+  // + 0: a rounded-away loss is "-0", which would print as "-€0".
   (Number(value) + 0).toLocaleString(CURRENCY_LOCALE[currency], {
     minimumFractionDigits: 0,
     maximumFractionDigits: 0,
