@@ -127,6 +127,14 @@ it("opens the last deal when the address holds none, and leaves a link alone", a
   expect(field(/^Purchase price/).value).toBe("111000");
 });
 
+it("comes back to the rate entered after an arrow up and an arrow down", () => {
+  open({ bankRate: "3.865" });
+  fireEvent.keyDown(field(/^Interest rate/), { key: "ArrowUp" });
+  expect(field(/^Interest rate/).value).toBe("3.965");
+  fireEvent.keyDown(field(/^Interest rate/), { key: "ArrowDown" });
+  expect(field(/^Interest rate/).value).toBe("3.865");
+});
+
 it("shows no NaN for a damaged link", () => {
   open({ housingPrice: "abc", rent: "<img src=x>" });
   expect(document.body.textContent).not.toContain("NaN");

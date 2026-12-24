@@ -1031,7 +1031,8 @@ const Home: NextPage = () => {
                             if (e.key !== "ArrowUp" && e.key !== "ArrowDown") return;
                             e.preventDefault();
                             const moved = amountOf(key, state[key], managementRateUnit) + (e.key === "ArrowUp" ? displayStep : -displayStep);
-                            onChangeState(key, String(Number(boundedAmount(moved, min ?? 0, maxOf(key, managementRateUnit)).toFixed(2))));
+                            // 8 decimals: without the noise of 3.4 + 0.1, and with every decimal entered.
+                            onChangeState(key, String(Number(boundedAmount(moved, min ?? 0, maxOf(key, managementRateUnit)).toFixed(8))));
                           }}
                           placeholder={displayPlaceholder}
                           size="md"
