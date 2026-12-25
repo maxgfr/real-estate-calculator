@@ -247,7 +247,7 @@ Excel export and the MCP server all read the same numbers by construction.
 
 ## License
 
-MIT
+[MIT](LICENSE)
 
 ## Manual skill invocation
 
