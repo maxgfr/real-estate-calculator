@@ -569,6 +569,7 @@ const Home: NextPage = () => {
         <link rel="alternate" hrefLang="x-default" href={SITE} />
 
         {/* Favicon and Icons */}
+        <link rel="icon" href={`${basePath}/favicon.ico`} sizes="48x48" />
         <link rel="icon" type="image/svg+xml" href={`${basePath}/favicon.svg`} />
         <link rel="apple-touch-icon" href={`${basePath}/icon.svg`} />
         <link rel="manifest" href={`${basePath}/manifest.json`} />
